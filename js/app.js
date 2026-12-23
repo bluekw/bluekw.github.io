@@ -50,9 +50,13 @@ const App = {
       return;
     }
 
-    // 2. 課程目錄
-    if (hash === '#/courses') {
-      container.innerHTML = CourseViewComponent.renderCatalog();
+    // 2. 課程目錄：#/courses 或 #/courses?category=pyside6
+    if (hash === '#/courses' || hash.startsWith('#/courses?')) {
+      let categoryId = 'all';
+      if (hash.includes('?category=')) {
+        categoryId = hash.split('?category=')[1].split('&')[0].trim() || 'all';
+      }
+      container.innerHTML = CourseViewComponent.renderCatalog(categoryId);
       window.scrollTo(0, 0);
       return;
     }
@@ -126,16 +130,62 @@ const App = {
     const progressPercent = totalLessons > 0 ? Math.round((completedLessons.length / totalLessons) * 100) : 0;
     const stats = StorageManager.getQuizStats();
 
-    // 6 階段卡片
+    // 學習類別卡片
+    let categoryCardsHtml = '';
+    const categories = CURRICULUM_DATA.categories || [];
+    categories.forEach(cat => {
+      const catStages = CURRICULUM_DATA.stages.filter(s => cat.stageIds.includes(s.id));
+      const catLessonIds = catStages.flatMap(s => s.lessonIds);
+      const catDone = catLessonIds.filter(id => completedLessons.includes(id)).length;
+      const catPct = catLessonIds.length > 0 ? Math.round((catDone / catLessonIds.length) * 100) : 0;
+      const firstLessonId = catLessonIds[0] || '1-1';
+
+      categoryCardsHtml += `
+        <div class="col-md-6 mb-4">
+          <div class="card-custom h-100 d-flex flex-column justify-content-between p-4">
+            <div>
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1">
+                  ${cat.icon} 學習類別
+                </span>
+                <span class="small fw-bold text-muted">${catStages.length} 階段 ｜ ${catDone}/${catLessonIds.length} 單元</span>
+              </div>
+              <h3 class="h4 fw-bold mb-1">${cat.title}</h3>
+              <div class="text-muted small mb-2">${cat.enTitle}</div>
+              <p class="text-muted small mb-3">${cat.description}</p>
+            </div>
+            <div>
+              <div class="progress-bar-custom mb-3">
+                <div class="progress-bar-fill" style="width: ${catPct}%;"></div>
+              </div>
+              <div class="d-flex gap-2">
+                <a href="#/courses?category=${cat.id}" class="btn btn-sm btn-primary-custom flex-grow-1">
+                  瀏覽類別課程
+                </a>
+                <a href="#/course/${firstLessonId}" class="btn btn-sm btn-outline-custom">
+                  立即開始 →
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    });
+
+    // 各階段卡片
     let stageCardsHtml = '';
     CURRICULUM_DATA.stages.forEach(stage => {
       const stageDone = stage.lessonIds.filter(id => completedLessons.includes(id)).length;
+      const cat = categories.find(c => c.id === stage.categoryId);
       stageCardsHtml += `
         <div class="col-md-6 col-lg-4 mb-4">
           <div class="card-custom h-100 d-flex flex-column justify-content-between p-4">
             <div>
               <div class="d-flex justify-content-between align-items-center mb-2">
-                <span class="stage-badge ${stage.badgeClass}">階段 ${stage.id}</span>
+                <div class="d-flex align-items-center gap-1 flex-wrap">
+                  <span class="stage-badge ${stage.badgeClass}">階段 ${stage.id}</span>
+                  ${cat ? `<span class="badge bg-light text-secondary border small">${cat.icon} ${cat.title}</span>` : ''}
+                </div>
                 <span class="small fw-bold text-muted">${stageDone}/${stage.lessonIds.length} 單元</span>
               </div>
               <h3 class="h5 fw-bold mb-2">${stage.title}</h3>
@@ -160,23 +210,26 @@ const App = {
         <div class="container-xl">
           <div class="hero-badges">
             <span class="hero-badge-item">🚀 專為初學者打造</span>
-            <span class="hero-badge-item">⚡ 零安裝！瀏覽器內建 Python 執行環境</span>
-            <span class="hero-badge-item">🌐 支援 GitHub Pages 靜態部署</span>
+            <span class="hero-badge-item">🔤 Python 字串處理</span>
+            <span class="hero-badge-item">🖥️ 新增：PySide6 學習</span>
             <span class="hero-badge-item">🇹🇼 全繁體中文 Taiwan</span>
           </div>
 
-          <h1 class="hero-title">Python 初學到進階：字串處理完整攻略</h1>
+          <h1 class="hero-title">Python 初學到進階：字串處理與 PySide6 學習攻略</h1>
           <p class="hero-subtitle">
-            從單雙引號、切片索引、搜尋替換，一路進階到正規表示式與 5 大實戰專題工具。
-            循序漸進的觀念解說、即時互動練習與沙盒程式碼實驗室，助您扎實打穩程式設計基本功！
+            涵蓋「Python 字串處理」與「PySide6 學習」兩大主題類別：從語法基礎、正規表示式、5 大實戰文字工具，
+            一路進階到 Qt 官方 PySide6 跨平台桌面介面（GUI）開發。
           </p>
 
           <div class="d-flex flex-wrap justify-content-center gap-3 mb-4">
             <a href="#/course/1-1" class="btn btn-lg btn-primary-custom px-4 py-2">
-              🚀 開始學習第一課 (1.1 什麼是字串)
+              🚀 開始 Python 字串課程
+            </a>
+            <a href="#/courses?category=pyside6" class="btn btn-lg btn-outline-custom px-4 py-2">
+              🖥️ 進入 PySide6 學習
             </a>
             <a href="#/lab" class="btn btn-lg btn-outline-custom px-4 py-2">
-              🧪 進入 Python 實驗室
+              🧪 Python 實驗室
             </a>
           </div>
 
@@ -190,10 +243,24 @@ const App = {
         </div>
       </section>
 
-      <!-- 六大階段課程地圖 -->
-      <section class="container-xl py-5">
+      <!-- 學習類別總覽 -->
+      <section class="container-xl pt-5 pb-2">
+        <div class="text-center mb-4">
+          <h2 class="h3 fw-bold mb-2">學習類別總覽 (Course Categories)</h2>
+          <p class="text-muted max-w-600 mx-auto">
+            依學習主題自由切換類別，循序掌握純 Python 資料處理與 PySide6 桌面應用程式開發。
+          </p>
+        </div>
+
+        <div class="row">
+          ${categoryCardsHtml}
+        </div>
+      </section>
+
+      <!-- 完整學習路徑 -->
+      <section class="container-xl py-4">
         <div class="text-center mb-5">
-          <h2 class="h3 fw-bold mb-2">六大階段完整學習路徑 (Learning Roadmap)</h2>
+          <h2 class="h3 fw-bold mb-2">八大階段完整學習路徑 (Learning Roadmap)</h2>
           <p class="text-muted max-w-600 mx-auto">
             課程由淺入深精心規劃，每個單元均附帶語法解說、可驗證範例、逐行說明與實戰挑戰。
           </p>

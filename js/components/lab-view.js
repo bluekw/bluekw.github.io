@@ -25,16 +25,20 @@ print("倒序反轉:", sample_name[::-1])`,
       this.currentCode = CURRICULUM_DATA.lessons[initialLessonId].codeSnippet;
     }
 
-    // 建立範例下拉選項
+    // 建立範例下拉選項（僅納入支援瀏覽器沙盒執行之純 Python 課程）
     let presetsHtml = '<option value="">-- 快速載入課程範例程式碼 --</option>';
     CURRICULUM_DATA.stages.forEach(st => {
-      presetsHtml += `<optgroup label="${st.title}">`;
-      st.lessonIds.forEach(id => {
+      const runnableIds = st.lessonIds.filter(id => {
         const l = CURRICULUM_DATA.lessons[id];
-        if (l) {
-          const selected = id === initialLessonId ? 'selected' : '';
-          presetsHtml += `<option value="${id}" ${selected}>${l.title}</option>`;
-        }
+        return l && l.runMode !== 'local-gui';
+      });
+      if (runnableIds.length === 0) return;
+
+      presetsHtml += `<optgroup label="${st.title}">`;
+      runnableIds.forEach(id => {
+        const l = CURRICULUM_DATA.lessons[id];
+        const selected = id === initialLessonId ? 'selected' : '';
+        presetsHtml += `<option value="${id}" ${selected}>${l.title}</option>`;
       });
       presetsHtml += `</optgroup>`;
     });

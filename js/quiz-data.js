@@ -367,6 +367,103 @@ print(cleaned)`,
     answer: 0,
     explanation: "因為字串不可變，迴圈中使用 += 會反覆配置新記憶體並複製舊字串，導致 O(N^2) 的可怕代價；而 join() 能預先計算總長度並進行單次記憶體配置，達到線性 O(N) 效能。",
     commonMistakeAnalysis: "少量資料時 += 看不出差異，但在大量日誌處理或爬蟲資料整合時，+= 會造成程式嚴重卡死。"
+  },
+
+  // -------------------------------------------------------------
+  // 階段七～八：PySide6 學習
+  // -------------------------------------------------------------
+  {
+    id: "q7-1",
+    stageId: 7,
+    type: "single",
+    title: "PySide6 事件迴圈核心觀念",
+    difficulty: "入門",
+    prompt: "在 PySide6 程式中，若建立視窗並呼叫 window.show() 後，忘記執行 app.exec()，會發生什麼現象？",
+    code: `app = QApplication(sys.argv)
+window = MainWindow()
+window.show()
+# 缺少 app.exec()`,
+    options: [
+      "視窗會持續顯示直到使用者手動關閉",
+      "程式立刻結束，視窗一閃即逝甚至來不及顯示",
+      "Python 會拋出 SyntaxError 語法錯誤",
+      "視窗會顯示但無法縮放大小"
+    ],
+    answer: 1,
+    explanation: "app.exec() 會啟動 Qt 的事件迴圈（Event Loop），讓程式持續等待滑鼠點擊、鍵盤與系統重繪事件。沒有進入事件迴圈時，Python 執行完最後一行就會立即終止。",
+    commonMistakeAnalysis: "初學者常把 window.show() 誤當成阻塞呼叫，其實 show() 只會排程顯示視窗，真正維持程式執行的是 app.exec()。"
+  },
+  {
+    id: "q7-2",
+    stageId: 7,
+    type: "debugging",
+    title: "QMainWindow 佈局設定除錯",
+    difficulty: "基礎",
+    prompt: "以下繼承自 QMainWindow 的視窗在執行時無法正常套用 QVBoxLayout，請問正確的修正方式為何？",
+    code: `class MyWindow(QMainWindow):
+    def __init__(self):
+        super().__init__()
+        layout = QVBoxLayout()
+        layout.addWidget(QLabel("Hello"))
+        self.setLayout(layout)`,
+    options: [
+      "先建立一個 QWidget 容器設定 layout，再呼叫 self.setCentralWidget(container)",
+      "把 QVBoxLayout 改成 QHBoxLayout 即可直接套用",
+      "在 self.setLayout(layout) 之前呼叫 self.show()",
+      "移除 super().__init__() 即可解決"
+    ],
+    answer: 0,
+    explanation: "QMainWindow 本身已有內建的專屬主視窗佈局（管理選單列、工具列、狀態列與中央區域），不能直接呼叫 setLayout()，必須透過中央元件（Central Widget）來承載自訂佈局。",
+    commonMistakeAnalysis: "從 QWidget 範例改寫成 QMainWindow 時，最容易忘記多加一層 central QWidget 容器。"
+  },
+  {
+    id: "q8-1",
+    stageId: 8,
+    type: "debugging",
+    title: "訊號與槽（Signals & Slots）常見陷阱",
+    difficulty: "基礎",
+    prompt: "以下按鈕事件綁定程式碼在視窗啟動時就立刻執行了 on_click，而且點擊按鈕時發生錯誤，請問問題出在哪裡？",
+    code: `btn = QPushButton("開始執行")
+btn.clicked.connect(self.on_click())`,
+    options: [
+      "QPushButton 沒有 clicked 訊號，應改為 pressed",
+      "self.on_click() 多加了括號，導致立即呼叫並把 None 傳入 connect()",
+      "connect() 只能接收 lambda，不能接收類別方法",
+      "必須先呼叫 btn.show() 才能 connect()"
+    ],
+    answer: 1,
+    explanation: "connect() 需要的是函式（槽）的參考本身，寫成 self.on_click() 會立刻執行函式並將傳回值（預設為 None）傳給 connect()，正確寫法應為 btn.clicked.connect(self.on_click)。",
+    commonMistakeAnalysis: "如果需要傳遞參數給槽函式，也不可直接加括號呼叫，應改用 lambda: self.on_click(arg) 包裝。"
+  },
+  {
+    id: "q8-2",
+    stageId: 8,
+    type: "fill",
+    title: "讀取 QLineEdit 單行輸入文字",
+    difficulty: "入門",
+    prompt: "在 PySide6 中，若要從 QLineEdit 元件 `self.name_input` 取得使用者目前輸入的文字字串，應呼叫哪個方法名稱（含括號，例如 clear()）？",
+    code: `user_name = self.name_input.____`,
+    answer: "text()",
+    explanation: "QLineEdit 使用 text() 方法讀取目前輸入的單行文字；若是多行文字編輯器 QTextEdit，則是使用 toPlainText()。",
+    commonMistakeAnalysis: "常與 Tkinter 的 get() 或 QTextEdit 的 toPlainText() 混淆，在 PySide6 的 QLineEdit 中為 text()。"
+  },
+  {
+    id: "q8-3",
+    stageId: 8,
+    type: "multiple",
+    title: "PySide6 常用元件與對話框辨析",
+    difficulty: "中級",
+    prompt: "關於 PySide6 常見元件與對話框的敘述，以下哪些選項是正確的？（多選）",
+    code: `# 判斷 PySide6 元件與標準對話框特性`,
+    options: [
+      "QFileDialog.getOpenFileName() 會回傳包含 (檔案路徑, 篩選器) 的元組",
+      "QMessageBox.question() 可用來顯示 Yes / No 確認對話框",
+      "QVBoxLayout 會將加入的元件由左到右水平排列",
+      "QTextEdit 可透過 toPlainText() 取得多行純文字內容"
+    ],
+    answer: [0, 1, 3],
+    explanation: "選項 0、1、3 皆正確。QVBoxLayout 中的 V 代表 Vertical（垂直），會由上到下排列；水平排列應使用 QHBoxLayout。",
+    commonMistakeAnalysis: "容易把 QVBoxLayout（垂直）與 QHBoxLayout（水平）的方向記反，記住 V=Vertical、H=Horizontal 即可。"
   }
 ];
 

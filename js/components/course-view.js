@@ -5,16 +5,36 @@
 
 const CourseViewComponent = {
   /**
-   * 渲染完整課程清單（依 6 大階段分類）
+   * 渲染完整課程清單（支援依類別篩選）
    */
-  renderCatalog() {
+  renderCatalog(selectedCategory = 'all') {
     const completedList = StorageManager.getCompletedLessons();
     const totalLessons = Object.keys(CURRICULUM_DATA.lessons).length;
     const completedCount = completedList.length;
     const progressPercent = totalLessons > 0 ? Math.round((completedCount / totalLessons) * 100) : 0;
+    const categories = CURRICULUM_DATA.categories || [];
+
+    // 類別切換按鈕
+    let categoryTabsHtml = `
+      <a href="#/courses" class="category-tab-btn ${selectedCategory === 'all' ? 'active' : ''}">
+        📚 全部類別 (${CURRICULUM_DATA.stages.length} 階段)
+      </a>
+    `;
+    categories.forEach(cat => {
+      const catStagesCount = CURRICULUM_DATA.stages.filter(s => s.categoryId === cat.id).length;
+      categoryTabsHtml += `
+        <a href="#/courses?category=${cat.id}" class="category-tab-btn ${selectedCategory === cat.id ? 'active' : ''}">
+          ${cat.icon} ${cat.title} (${catStagesCount} 階段)
+        </a>
+      `;
+    });
+
+    const filteredStages = selectedCategory === 'all'
+      ? CURRICULUM_DATA.stages
+      : CURRICULUM_DATA.stages.filter(s => s.categoryId === selectedCategory);
 
     let stagesHtml = '';
-    CURRICULUM_DATA.stages.forEach(stage => {
+    filteredStages.forEach(stage => {
       let lessonsHtml = '';
       let stageCompletedCount = 0;
 
@@ -37,6 +57,7 @@ const CourseViewComponent = {
               </div>
             </div>
             <div class="d-flex align-items-center gap-2">
+              ${lesson.runMode === 'local-gui' ? '<span class="badge bg-success-subtle text-success border border-success-subtle">本機 GUI</span>' : ''}
               <span class="badge bg-light text-dark border">${lesson.difficulty}</span>
               <span class="text-muted small">${lesson.estTime}</span>
               <span class="text-primary small fw-semibold">開始 →</span>
@@ -48,12 +69,16 @@ const CourseViewComponent = {
       const stagePercent = stage.lessonIds.length > 0
         ? Math.round((stageCompletedCount / stage.lessonIds.length) * 100)
         : 0;
+      const cat = categories.find(c => c.id === stage.categoryId);
 
       stagesHtml += `
         <div class="card-custom mb-4">
           <div class="stage-card-header">
             <div>
-              <span class="stage-badge ${stage.badgeClass}">${stage.title}</span>
+              <div class="d-flex align-items-center gap-2 flex-wrap">
+                <span class="stage-badge ${stage.badgeClass}">${stage.title}</span>
+                ${cat ? `<span class="badge bg-light text-secondary border small">${cat.icon} ${cat.title}</span>` : ''}
+              </div>
               <h3 class="h5 fw-bold mt-2 mb-1">${stage.title}</h3>
               <p class="text-muted small mb-0">${stage.description}</p>
             </div>
@@ -77,7 +102,7 @@ const CourseViewComponent = {
         <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
           <div>
             <h1 class="h3 fw-bold mb-1">課程路徑總覽</h1>
-            <p class="text-muted mb-0">從零開始掌握 Python 字串處理，全繁體中文循序漸進架構。</p>
+            <p class="text-muted mb-0">涵蓋「Python 字串處理」與「PySide6 學習」類別，全繁體中文循序漸進架構。</p>
           </div>
           <div class="card-custom p-3 d-flex align-items-center gap-3">
             <div>
@@ -88,6 +113,11 @@ const CourseViewComponent = {
               <div class="progress-bar-fill" style="width: ${progressPercent}%;"></div>
             </div>
           </div>
+        </div>
+
+        <!-- 學習類別篩選列 -->
+        <div class="category-tabs">
+          ${categoryTabsHtml}
         </div>
 
         ${stagesHtml}
@@ -205,17 +235,24 @@ const CourseViewComponent = {
             <!-- 程式碼範例與預期結果 -->
             <div class="unit-content-section">
               <div class="section-title">💻 Python 範例程式碼</div>
+
+              ${lesson.runMode === 'local-gui' ? `
+                <div class="callout-box callout-info mb-3 small">
+                  🖥️ <strong>本機桌面 GUI 執行提醒</strong>：PySide6 需要呼叫作業系統原生視窗介面，無法於瀏覽器沙盒直接開啟視窗。請在本機環境先執行 <code>pip install PySide6</code>，再將下方程式碼存成 <code>demo.py</code> 並執行 <code>python demo.py</code>。
+                </div>
+              ` : ''}
               
               <div class="code-block-wrapper">
                 <div class="code-header">
-                  <span class="code-lang-tag"><span>🐍</span> Python 3</span>
+                  <span class="code-lang-tag"><span>🐍</span> ${lesson.runMode === 'local-gui' ? 'Python 3 + PySide6' : 'Python 3'}</span>
                   <div class="code-actions">
                     <button class="copy-btn" onclick="CourseViewComponent.copyCode('code-block-${lessonId}')">
                       📋 複製程式碼
                     </button>
+                    ${lesson.runMode === 'local-gui' ? '' : `
                     <a href="#/lab?lesson=${lessonId}" class="run-in-lab-btn">
                       ▶ 在實驗室執行
-                    </a>
+                    </a>`}
                   </div>
                 </div>
                 <pre class="code-content" id="code-block-${lessonId}"><code>${CourseViewComponent.escapeHtml(lesson.codeSnippet)}</code></pre>

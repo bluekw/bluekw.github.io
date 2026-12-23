@@ -593,6 +593,194 @@ a:hover {
   border-radius: 2px;
 }
 
+/* Table of Contents (CH1 ~ CH15 目錄模組) */
+.toc-category-pill {
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0.35rem 0.85rem;
+  border-radius: 9999px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.toc-category-pill:hover {
+  background-color: var(--primary-light);
+  color: var(--primary);
+  border-color: #bfdbfe;
+}
+
+.toc-category-pill.active {
+  background-color: var(--primary);
+  color: #ffffff;
+  border-color: var(--primary);
+}
+
+.toc-sidebar {
+  max-height: calc(100vh - 100px);
+  overflow-y: auto;
+}
+
+.toc-quick-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.toc-quick-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  padding: 0.4rem 0.55rem;
+  font-size: 0.82rem;
+  color: var(--text-main);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.toc-quick-link:hover {
+  background-color: var(--primary-light);
+  color: var(--primary);
+}
+
+.toc-quick-ch {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--primary);
+  min-width: 34px;
+}
+
+.toc-quick-title {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.toc-chapter-card {
+  scroll-margin-top: 84px;
+}
+
+.toc-chapter-header {
+  padding: 1.1rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  cursor: pointer;
+  background-color: #ffffff;
+  border-bottom: 1px solid var(--border-color);
+  user-select: none;
+  transition: background-color 0.15s ease;
+}
+
+.toc-chapter-header:hover {
+  background-color: var(--bg-subtle);
+}
+
+.toc-chapter-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  background-color: var(--primary-light);
+  color: var(--primary);
+  border: 1px solid #bfdbfe;
+  padding: 0.2rem 0.55rem;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.toc-chevron {
+  font-size: 1.1rem;
+  color: var(--text-muted);
+  transition: transform 0.2s ease;
+  display: inline-block;
+}
+
+.toc-chevron.collapsed {
+  transform: rotate(-90deg);
+}
+
+.toc-section-row {
+  display: flex;
+  align-items: stretch;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.toc-section-row:last-child {
+  border-bottom: none;
+}
+
+.toc-check-btn {
+  width: 44px;
+  flex-shrink: 0;
+  background: transparent;
+  border: none;
+  border-right: 1px solid var(--border-color);
+  color: var(--text-light);
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.toc-check-btn:hover {
+  background-color: var(--bg-subtle);
+  color: var(--primary);
+}
+
+.toc-check-btn.completed {
+  color: var(--success);
+  background-color: #f0fdf4;
+}
+
+.toc-section-link {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 1.1rem;
+  color: var(--text-main);
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+}
+
+.toc-section-link:hover {
+  background-color: var(--bg-subtle);
+  color: var(--primary);
+  text-decoration: none;
+}
+
+.toc-section-main {
+  min-width: 0;
+  flex: 1;
+}
+
+.toc-section-summary {
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.toc-section-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-shrink: 0;
+}
+
 /* Footer */
 .site-footer {
   background-color: #ffffff;
@@ -622,5 +810,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   }
   .code-editor-textarea {
     height: 280px;
+  }
+  .toc-section-link {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .toc-section-meta {
+    flex-wrap: wrap;
   }
 }

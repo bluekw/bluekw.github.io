@@ -8,6 +8,7 @@ const NavbarComponent = {
     const completedCount = StorageManager.getCompletedLessons().length;
     const totalLessons = Object.keys(CURRICULUM_DATA.lessons).length;
     const percent = totalLessons > 0 ? Math.round((completedCount / totalLessons) * 100) : 0;
+    const tocChapterCount = window.TOC_DATA ? TOC_DATA.chapters.length : 15;
 
     return `
     <nav class="navbar navbar-expand-lg site-header">
@@ -27,8 +28,14 @@ const NavbarComponent = {
               <a class="nav-link" href="#/" id="nav-home">首頁</a>
             </li>
             <li class="nav-item">
+              <a class="nav-link" href="#/toc" id="nav-toc">
+                完整目錄
+                <span class="nav-progress-badge">${tocChapterCount}章</span>
+              </a>
+            </li>
+            <li class="nav-item">
               <a class="nav-link" href="#/courses" id="nav-courses">
-                課程列表
+                字串專修
                 <span class="nav-progress-badge">${percent}%</span>
               </a>
             </li>
@@ -47,8 +54,8 @@ const NavbarComponent = {
           </ul>
 
           <div class="d-flex align-items-center gap-2">
-            <a href="#/courses" class="btn btn-sm btn-outline-custom">
-              繼續學習
+            <a href="#/toc" class="btn btn-sm btn-outline-custom">
+              瀏覽目錄
             </a>
           </div>
         </div>
@@ -77,6 +84,8 @@ const NavbarComponent = {
     document.querySelectorAll('.navbar-nav .nav-link').forEach(el => el.classList.remove('active'));
     if (route === '' || route === '#/' || route === '#') {
       document.getElementById('nav-home')?.classList.add('active');
+    } else if (route.startsWith('#/toc')) {
+      document.getElementById('nav-toc')?.classList.add('active');
     } else if (route.startsWith('#/course')) {
       document.getElementById('nav-courses')?.classList.add('active');
     } else if (route.startsWith('#/quiz')) {

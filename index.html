@@ -50,7 +50,8 @@
         </div>
         <div class="col-md-5 text-center text-md-end">
           <div class="d-flex justify-content-center justify-content-md-end gap-3 mb-2 small">
-            <a href="#/courses" class="text-muted">課程清單</a>
+            <a href="#/toc" class="text-muted">完整目錄</a>
+            <a href="#/courses" class="text-muted">字串專修</a>
             <a href="#/quizzes" class="text-muted">互動測驗</a>
             <a href="#/lab" class="text-muted">程式碼實驗室</a>
             <a href="#/projects" class="text-muted">實戰專題</a>
@@ -70,6 +71,7 @@
   <!-- 應用程式模組載入（依依賴順序載入） -->
   <script src="./js/storage.js"></script>
   <script src="./js/curriculum-data.js"></script>
+  <script src="./js/toc-data.js"></script>
   <script src="./js/quiz-data.js"></script>
   <script src="./js/projects-data.js"></script>
   <script src="./js/pyodide-runner.js"></script>
@@ -77,6 +79,7 @@
   <!-- 視圖組件 -->
   <script src="./js/components/navbar.js"></script>
   <script src="./js/components/course-view.js"></script>
+  <script src="./js/components/toc-view.js"></script>
   <script src="./js/components/quiz-view.js"></script>
   <script src="./js/components/lab-view.js"></script>
   <script src="./js/components/projects-view.js"></script>

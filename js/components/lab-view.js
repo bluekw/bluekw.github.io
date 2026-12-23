@@ -20,24 +20,40 @@ print(greet(sample_name))
 print("字串長度:", len(sample_name))
 print("倒序反轉:", sample_name[::-1])`,
 
-  render(initialLessonId = null) {
-    if (initialLessonId && CURRICULUM_DATA.lessons[initialLessonId]) {
+  render(initialLessonId = null, initialTocId = null) {
+    if (initialTocId && window.TOC_DATA) {
+      const found = TOC_DATA.getSectionById(initialTocId);
+      if (found) {
+        this.currentCode = found.section.codeExample;
+      }
+    } else if (initialLessonId && CURRICULUM_DATA.lessons[initialLessonId]) {
       this.currentCode = CURRICULUM_DATA.lessons[initialLessonId].codeSnippet;
     }
 
-    // 建立範例下拉選項
+    // 建立範例下拉選項（涵蓋字串深度單元 + CH1~CH15 目錄範例）
     let presetsHtml = '<option value="">-- 快速載入課程範例程式碼 --</option>';
     CURRICULUM_DATA.stages.forEach(st => {
       presetsHtml += `<optgroup label="${st.title}">`;
       st.lessonIds.forEach(id => {
         const l = CURRICULUM_DATA.lessons[id];
         if (l) {
-          const selected = id === initialLessonId ? 'selected' : '';
-          presetsHtml += `<option value="${id}" ${selected}>${l.title}</option>`;
+          const selected = !initialTocId && id === initialLessonId ? 'selected' : '';
+          presetsHtml += `<option value="lesson:${id}" ${selected}>${l.title}</option>`;
         }
       });
       presetsHtml += `</optgroup>`;
     });
+
+    if (window.TOC_DATA) {
+      TOC_DATA.chapters.forEach(ch => {
+        presetsHtml += `<optgroup label="目錄：${ch.title}">`;
+        ch.sections.forEach(sec => {
+          const selected = initialTocId && sec.id === initialTocId ? 'selected' : '';
+          presetsHtml += `<option value="toc:${sec.id}" ${selected}>${sec.title}</option>`;
+        });
+        presetsHtml += `</optgroup>`;
+      });
+    }
 
     return `
       <div class="container-xl py-4">
@@ -182,15 +198,26 @@ print("倒序反轉:", sample_name[::-1])`,
     }
   },
 
-  loadPreset(lessonId) {
-    if (!lessonId) return;
-    const lesson = CURRICULUM_DATA.lessons[lessonId];
-    if (!lesson) return;
+  loadPreset(presetKey) {
+    if (!presetKey) return;
+    let code = null;
+
+    if (presetKey.startsWith('toc:') && window.TOC_DATA) {
+      const tocId = presetKey.slice(4);
+      const found = TOC_DATA.getSectionById(tocId);
+      if (found) code = found.section.codeExample;
+    } else {
+      const lessonId = presetKey.startsWith('lesson:') ? presetKey.slice(7) : presetKey;
+      const lesson = CURRICULUM_DATA.lessons[lessonId];
+      if (lesson) code = lesson.codeSnippet;
+    }
+
+    if (code === null) return;
 
     const editor = document.getElementById('lab-editor');
     if (editor) {
-      editor.value = lesson.codeSnippet;
-      this.currentCode = lesson.codeSnippet;
+      editor.value = code;
+      this.currentCode = code;
     }
   },
 

@@ -50,6 +50,20 @@ const App = {
       return;
     }
 
+    // 1.5 完整章節目錄 (CH1 ~ CH15)：#/toc 與 #/toc/:sectionId
+    if (hash === '#/toc') {
+      container.innerHTML = TocViewComponent.renderCatalog();
+      window.scrollTo(0, 0);
+      return;
+    }
+
+    if (hash.startsWith('#/toc/')) {
+      const sectionId = hash.replace('#/toc/', '').trim();
+      container.innerHTML = TocViewComponent.renderSection(sectionId);
+      window.scrollTo(0, 0);
+      return;
+    }
+
     // 2. 課程目錄
     if (hash === '#/courses') {
       container.innerHTML = CourseViewComponent.renderCatalog();
@@ -76,13 +90,16 @@ const App = {
       return;
     }
 
-    // 5. Python 程式碼實驗室：#/lab 或 #/lab?lesson=1-1
+    // 5. Python 程式碼實驗室：#/lab 或 #/lab?lesson=1-1 或 #/lab?toc=1-1
     if (hash.startsWith('#/lab')) {
       let initialLessonId = null;
-      if (hash.includes('?lesson=')) {
-        initialLessonId = hash.split('?lesson=')[1];
+      let initialTocId = null;
+      if (hash.includes('?toc=')) {
+        initialTocId = hash.split('?toc=')[1].split('&')[0];
+      } else if (hash.includes('?lesson=')) {
+        initialLessonId = hash.split('?lesson=')[1].split('&')[0];
       }
-      container.innerHTML = LabViewComponent.render(initialLessonId);
+      container.innerHTML = LabViewComponent.render(initialLessonId, initialTocId);
       LabViewComponent.initListeners();
       window.scrollTo(0, 0);
       return;
@@ -172,8 +189,11 @@ const App = {
           </p>
 
           <div class="d-flex flex-wrap justify-content-center gap-3 mb-4">
-            <a href="#/course/1-1" class="btn btn-lg btn-primary-custom px-4 py-2">
-              🚀 開始學習第一課 (1.1 什麼是字串)
+            <a href="#/toc" class="btn btn-lg btn-primary-custom px-4 py-2">
+              📑 瀏覽 CH1~CH15 完整目錄
+            </a>
+            <a href="#/course/1-1" class="btn btn-lg btn-outline-custom px-4 py-2">
+              🚀 字串專修第一課 (1.1)
             </a>
             <a href="#/lab" class="btn btn-lg btn-outline-custom px-4 py-2">
               🧪 進入 Python 實驗室
@@ -186,6 +206,29 @@ const App = {
             <span>已修單元：<strong>${completedLessons.length}/${totalLessons}</strong></span>
             <span>測驗得分：<strong>${stats.correctCount} 題</strong></span>
             <a href="#/dashboard" class="text-decoration-none fw-semibold">查看儀表板 →</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- 全書 15 章目錄快速導覽 -->
+      <section class="container-xl pt-5">
+        <div class="card-custom p-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+              <span class="badge bg-primary mb-1">NEW・完整 15 章・70 節大綱</span>
+              <h2 class="h4 fw-bold mb-0">Python 完整課程目錄 (CH1 ~ CH15)</h2>
+            </div>
+            <a href="#/toc" class="btn btn-sm btn-primary-custom">開啟完整目錄與搜尋 →</a>
+          </div>
+          <div class="row g-2">
+            ${window.TOC_DATA ? TOC_DATA.chapters.map(ch => `
+              <div class="col-md-6 col-lg-4">
+                <a href="#/toc/${ch.sections[0].id}" class="d-flex align-items-center justify-content-between p-2 px-3 rounded border bg-light text-decoration-none text-dark h-100">
+                  <span class="small fw-semibold text-truncate me-2">${CourseViewComponent.escapeHtml(ch.title)}</span>
+                  <span class="badge bg-white text-primary border">${ch.sections.length} 節</span>
+                </a>
+              </div>
+            `).join('') : ''}
           </div>
         </div>
       </section>

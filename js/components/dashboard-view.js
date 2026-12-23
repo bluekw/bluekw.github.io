@@ -11,6 +11,10 @@ const DashboardViewComponent = {
     const totalLessons = Object.keys(CURRICULUM_DATA.lessons).length;
     const lessonPercent = totalLessons > 0 ? Math.round((completedLessons.length / totalLessons) * 100) : 0;
 
+    const completedToc = StorageManager.getCompletedTocSections();
+    const totalToc = window.TOC_DATA ? TOC_DATA.getAllSections().length : 0;
+    const tocPercent = totalToc > 0 ? Math.round((completedToc.length / totalToc) * 100) : 0;
+
     const quizStats = StorageManager.getQuizStats();
     const completedProjects = StorageManager.getCompletedProjects();
     const lastRoute = StorageManager.getLastRoute();
@@ -119,6 +123,18 @@ const DashboardViewComponent = {
             <div class="card-custom p-4 h-100">
               <h2 class="h5 fw-bold mb-3 border-bottom pb-2">六大階段完成進度</h2>
               ${stageProgressHtml}
+              ${totalToc > 0 ? `
+                <div class="mt-4 pt-3 border-top">
+                  <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="small fw-bold">📑 完整課程目錄 (CH1 ~ CH15)</span>
+                    <span class="small text-muted">${completedToc.length} / ${totalToc} 節 (${tocPercent}%)</span>
+                  </div>
+                  <div class="progress-bar-custom mb-2">
+                    <div class="progress-bar-fill" style="width: ${tocPercent}%;"></div>
+                  </div>
+                  <a href="#/toc" class="small fw-semibold">前往完整目錄繼續閱讀 →</a>
+                </div>
+              ` : ''}
             </div>
           </div>
 
@@ -171,6 +187,7 @@ const DashboardViewComponent = {
   exportProgress() {
     const data = {
       completedLessons: StorageManager.getCompletedLessons(),
+      completedTocSections: StorageManager.getCompletedTocSections(),
       quizResults: StorageManager.getQuizResults(),
       completedProjects: StorageManager.getCompletedProjects(),
       exportedAt: new Date().toISOString()
@@ -196,6 +213,7 @@ const DashboardViewComponent = {
         try {
           const imported = JSON.parse(event.target.result);
           if (imported.completedLessons) StorageManager._set(STORAGE_KEYS.COMPLETED_LESSONS, imported.completedLessons);
+          if (imported.completedTocSections) StorageManager._set(STORAGE_KEYS.COMPLETED_TOC_SECTIONS, imported.completedTocSections);
           if (imported.quizResults) StorageManager._set(STORAGE_KEYS.QUIZ_RESULTS, imported.quizResults);
           if (imported.completedProjects) StorageManager._set(STORAGE_KEYS.COMPLETED_PROJECTS, imported.completedProjects);
           StorageManager._notifyChange();

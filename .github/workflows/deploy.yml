@@ -41,6 +41,9 @@ jobs:
       - name: Run Curriculum Code Verification Tests
         run: python tests/verify_curriculum.py
 
+      - name: Run TOC (CH1-CH15) Verification Tests
+        run: python tests/verify_toc.py
+
       - name: Run Quiz Integrity Tests
         run: python tests/verify_quizzes.py
 

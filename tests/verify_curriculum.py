@@ -69,8 +69,20 @@ def main():
     for lesson_id, lesson in lessons.items():
         code = lesson.get("codeSnippet", "")
         expected = lesson.get("expectedOutput", "")
+        run_mode = lesson.get("runMode", "sandbox")
 
         print(f"[測試單元 {lesson_id}: {lesson.get('title')}] ...", end=" ")
+
+        if run_mode == "local-gui":
+            try:
+                compile(code, f"<lesson-{lesson_id}>", "exec")
+                print("PASS (本機 GUI 範例語法驗證通過)")
+                passed_count += 1
+            except SyntaxError as e:
+                print("語法錯誤！")
+                print(f"   SyntaxError: {e}")
+                failed_count += 1
+            continue
 
         stdout, stderr, err = run_python_code(code)
 

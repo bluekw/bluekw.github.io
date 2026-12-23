@@ -30,24 +30,30 @@ print("倒序反轉:", sample_name[::-1])`,
       this.currentCode = CURRICULUM_DATA.lessons[initialLessonId].codeSnippet;
     }
 
-    // 建立範例下拉選項（涵蓋字串深度單元 + CH1~CH15 目錄範例）
+    // 建立範例下拉選項（僅納入支援瀏覽器沙盒執行之純 Python 課程與 CH1~CH15 目錄）
     let presetsHtml = '<option value="">-- 快速載入課程範例程式碼 --</option>';
     CURRICULUM_DATA.stages.forEach(st => {
-      presetsHtml += `<optgroup label="${st.title}">`;
-      st.lessonIds.forEach(id => {
+      const runnableIds = st.lessonIds.filter(id => {
         const l = CURRICULUM_DATA.lessons[id];
-        if (l) {
-          const selected = !initialTocId && id === initialLessonId ? 'selected' : '';
-          presetsHtml += `<option value="lesson:${id}" ${selected}>${l.title}</option>`;
-        }
+        return l && l.runMode !== 'local-gui';
+      });
+      if (runnableIds.length === 0) return;
+
+      presetsHtml += `<optgroup label="${st.title}">`;
+      runnableIds.forEach(id => {
+        const l = CURRICULUM_DATA.lessons[id];
+        const selected = !initialTocId && id === initialLessonId ? 'selected' : '';
+        presetsHtml += `<option value="lesson:${id}" ${selected}>${l.title}</option>`;
       });
       presetsHtml += `</optgroup>`;
     });
 
     if (window.TOC_DATA) {
       TOC_DATA.chapters.forEach(ch => {
+        const runnableSections = ch.sections.filter(sec => sec.browserRunnable);
+        if (runnableSections.length === 0) return;
         presetsHtml += `<optgroup label="目錄：${ch.title}">`;
-        ch.sections.forEach(sec => {
+        runnableSections.forEach(sec => {
           const selected = initialTocId && sec.id === initialTocId ? 'selected' : '';
           presetsHtml += `<option value="toc:${sec.id}" ${selected}>${sec.title}</option>`;
         });

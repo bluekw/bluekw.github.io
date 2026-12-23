@@ -35,7 +35,7 @@ const NavbarComponent = {
             </li>
             <li class="nav-item">
               <a class="nav-link" href="#/courses" id="nav-courses">
-                字串專修
+                課程列表
                 <span class="nav-progress-badge">${percent}%</span>
               </a>
             </li>

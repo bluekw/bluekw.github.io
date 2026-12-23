@@ -9,9 +9,29 @@
  */
 
 const CURRICULUM_DATA = {
+  categories: [
+    {
+      id: "string",
+      title: "Python 字串處理",
+      enTitle: "Python String Processing",
+      icon: "🔤",
+      description: "從單雙引號、索引切片、搜尋替換、f-string 格式化一路進階到正規表示式與 5 大實戰專題。",
+      stageIds: [1, 2, 3, 4, 5, 6]
+    },
+    {
+      id: "pyside6",
+      title: "PySide6 學習",
+      enTitle: "PySide6 GUI Development",
+      icon: "🖥️",
+      description: "使用 Qt 官方 Python 綁定套件 PySide6，從零開始開發跨平台桌面圖形介面（GUI）應用程式，涵蓋視窗元件、佈局管理、訊號槽與實戰工具。",
+      stageIds: [7, 8]
+    }
+  ],
+
   stages: [
     {
       id: 1,
+      categoryId: "string",
       title: "第一階段：字串基礎",
       enTitle: "Stage 1: String Basics",
       description: "建立 Python 字串核心概念，掌握單雙引號、多行文字、索引、切片與不可變特性。",
@@ -20,6 +40,7 @@ const CURRICULUM_DATA = {
     },
     {
       id: 2,
+      categoryId: "string",
       title: "第二階段：字串基本操作",
       enTitle: "Stage 2: Basic Operations",
       description: "學習字串運算子、空白去除與大小寫轉換方法，掌握文字正規化基礎。",
@@ -28,6 +49,7 @@ const CURRICULUM_DATA = {
     },
     {
       id: 3,
+      categoryId: "string",
       title: "第三階段：字串搜尋與替換",
       enTitle: "Stage 3: Search, Replace & Split",
       description: "深入辨析 find 與 index、split 與 partition 的實務差異，高效拆解與組合文字。",
@@ -36,6 +58,7 @@ const CURRICULUM_DATA = {
     },
     {
       id: 4,
+      categoryId: "string",
       title: "第四階段：字串格式化與資料處理",
       enTitle: "Stage 4: Formatting & Data Processing",
       description: "掌握現代 f-string、數字小數對齊、型態轉換、中文字元處理與 enumerate 走訪。",
@@ -44,6 +67,7 @@ const CURRICULUM_DATA = {
     },
     {
       id: 5,
+      categoryId: "string",
       title: "第五階段：進階字串處理",
       enTitle: "Stage 5: Advanced String Manipulation",
       description: "理解 translate 字典對應、Unicode 與 UTF-8 編碼差異、正規表示式 re 與效能優化。",
@@ -52,11 +76,30 @@ const CURRICULUM_DATA = {
     },
     {
       id: 6,
+      categoryId: "string",
       title: "第六階段：實戰專題工具",
       enTitle: "Stage 6: Real-World Projects",
       description: "結合理論與實務，提供 5 大互動式文字處理工具，提升解決真實問題能力。",
       badgeClass: "stage-6",
       lessonIds: ["6-1", "6-2", "6-3", "6-4", "6-5"]
+    },
+    {
+      id: 7,
+      categoryId: "pyside6",
+      title: "第七階段：PySide6 基礎與核心元件",
+      enTitle: "Stage 7: PySide6 Basics & Core Widgets",
+      description: "認識 Qt for Python（PySide6）架構，完成環境安裝、第一個視窗、常用元件與彈性佈局管理。",
+      badgeClass: "stage-7",
+      lessonIds: ["7-1", "7-2", "7-3"]
+    },
+    {
+      id: 8,
+      categoryId: "pyside6",
+      title: "第八階段：PySide6 訊號槽與實戰應用",
+      enTitle: "Stage 8: Signals/Slots, Dialogs & Practice",
+      description: "掌握 Signals & Slots 事件驅動機制、對話框與選單列，並完成跨平台桌面文字工具實作。",
+      badgeClass: "stage-8",
+      lessonIds: ["8-1", "8-2", "8-3"]
     }
   ],
 
@@ -1827,6 +1870,725 @@ print(comprehensive_analysis(sample_article))`,
         question: "恭喜您完成全部課程！請前往「Python 程式碼實驗室」，結合所學撰寫一個屬於自己的字串處理函式並執行驗證。",
         hint: "點選頂部導覽列的「程式碼實驗室」開始探索！",
         solution: `print("字串大師挑戰達成！")`
+      }
+    },
+
+    // -------------------------------------------------------------------------
+    // 階段七：PySide6 基礎與核心元件（PySide6 學習）
+    // -------------------------------------------------------------------------
+    "7-1": {
+      id: "7-1",
+      stageId: 7,
+      categoryId: "pyside6",
+      runMode: "local-gui",
+      title: "7.1 PySide6 簡介、安裝與第一個視窗",
+      enTitle: "Intro, Installation & First Window",
+      difficulty: "入門",
+      estTime: "15 分鐘",
+      objectives: [
+        "認識 PySide6（Qt for Python）與跨平台桌面 GUI 開發架構",
+        "學會在本機 Python 環境使用 pip 安裝 PySide6 套件",
+        "理解 QApplication、QMainWindow 與事件迴圈（app.exec()）的核心運作流程"
+      ],
+      syntax: `# 終端機安裝指令
+pip install PySide6
+
+# 最小視窗骨架
+app = QApplication(sys.argv)
+window = QMainWindow()
+window.show()
+sys.exit(app.exec())`,
+      description: `PySide6 是由 Qt 官方維護的 Python 圖形使用者介面（GUI）框架，又稱為 **Qt for Python**。相較於內建的 Tkinter，PySide6 提供更現代化的外觀、完整的跨平台支援（Windows、macOS、Linux），並採用寬鬆的 LGPL 授權，適合商業與個人桌面工具開發。
+
+建立任何 PySide6 桌面程式都必須包含以下四個核心步驟：
+1. **建立應用程式物件（QApplication）**：每個 GUI 程式只能有一個 \`QApplication\` 實例，負責管理系統資源與事件分派。
+2. **建立主視窗（QMainWindow 或 QWidget）**：繼承 \`QMainWindow\` 可直接使用標題列、選單列與狀態列；透過 \`setWindowTitle()\` 與 \`resize()\` 設定標題與大小。
+3. **顯示視窗（window.show()）**：元件預設處於隱藏狀態，必須明確呼叫 \`show()\` 才會出現在螢幕上。
+4. **啟動事件迴圈（app.exec()）**：進入事件迴圈持續等待使用者點擊、鍵盤輸入與視窗關閉事件，直到程式結束。`,
+      codeSnippet: `import sys
+from PySide6.QtWidgets import QApplication, QMainWindow, QLabel
+from PySide6.QtCore import Qt
+
+
+class MainWindow(QMainWindow):
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle("我的第一個 PySide6 視窗")
+        self.resize(480, 300)
+
+        # 建立置中顯示的文字標籤
+        label = QLabel("歡迎來到 PySide6 桌面開發世界！")
+        label.setAlignment(Qt.AlignCenter)
+        self.setCentralWidget(label)
+
+
+if __name__ == "__main__":
+    app = QApplication(sys.argv)
+    window = MainWindow()
+    window.show()
+    sys.exit(app.exec())`,
+      expectedOutput: `[本機桌面視窗執行結果]
+1. 開啟一個寬 480px、高 300px 的桌面視窗。
+2. 視窗標題顯示：「我的第一個 PySide6 視窗」。
+3. 視窗中央顯示文字：「歡迎來到 PySide6 桌面開發世界！」。
+4. 關閉視窗後，程式正常結束（回傳結束代碼 0）。`,
+      lineExplanations: [
+        { line: 'from PySide6.QtWidgets import QApplication, QMainWindow, QLabel', desc: '從 QtWidgets 模組匯入應用程式管理器、主視窗與標籤元件。' },
+        { line: 'class MainWindow(QMainWindow):', desc: '透過繼承 QMainWindow 封裝自訂視窗，便於後續擴充元件與事件邏輯。' },
+        { line: 'super().__init__()', desc: '呼叫父類別建構子，完成 Qt 底層視窗初始化（遺漏會導致程式崩潰）。' },
+        { line: 'self.setCentralWidget(label)', desc: 'QMainWindow 需指定中央主元件（Central Widget）來呈現畫面內容。' },
+        { line: 'sys.exit(app.exec())', desc: '啟動 Qt 事件迴圈，並在視窗關閉後將狀態碼回傳給作業系統。' }
+      ],
+      commonMistakes: [
+        {
+          error: "忘記呼叫 window.show() 或 app.exec()",
+          why: "若未呼叫 show()，視窗不會顯示；若未呼叫 app.exec()，視窗會一閃即逝立刻結束。",
+          fix: "確保主程式結尾依序執行 `window.show()` 與 `sys.exit(app.exec())`。"
+        },
+        {
+          error: "ModuleNotFoundError: No module named 'PySide6'",
+          why: "目前執行的 Python 環境尚未安裝 PySide6，或裝在不同的虛擬環境中。",
+          fix: "在本機終端機執行 `pip install PySide6`，並確認執行程式使用的是同一個 Python 解譯器。"
+        }
+      ],
+      basicPractice: {
+        question: "修改範例程式碼，將視窗標題改為「PySide6 練習視窗」，大小調整為寬 600、高 400。",
+        hint: "調整 `setWindowTitle(...)` 與 `resize(600, 400)` 的引數即可。",
+        solution: `self.setWindowTitle("PySide6 練習視窗")\nself.resize(600, 400)`
+      },
+      advancedChallenge: {
+        question: "使用 `self.setMinimumSize(320, 200)` 限制視窗最小縮放尺寸，並將標籤字體放大至 16pt。",
+        hint: "可透過 `label.setStyleSheet('font-size: 16pt; font-weight: bold;')` 快速套用 Qt 樣式表（QSS）。",
+        solution: `self.setMinimumSize(320, 200)\nlabel.setStyleSheet("font-size: 16pt; font-weight: bold;")`
+      }
+    },
+
+    "7-2": {
+      id: "7-2",
+      stageId: 7,
+      categoryId: "pyside6",
+      runMode: "local-gui",
+      title: "7.2 常用介面元件：標籤、按鈕與輸入框",
+      enTitle: "Core Widgets: QLabel, QPushButton, QLineEdit",
+      difficulty: "入門",
+      estTime: "15 分鐘",
+      objectives: [
+        "認識 PySide6 最常用的三大基礎元件：QLabel、QPushButton 與 QLineEdit",
+        "學會設定提示文字（Placeholder）、預設內容與讀取使用者輸入",
+        "了解 QTextEdit、QCheckBox 與 QComboBox 的常見用途"
+      ],
+      syntax: `label = QLabel("提示標籤")
+line_edit = QLineEdit()
+line_edit.setPlaceholderText("請輸入內容...")
+button = QPushButton("送出")`,
+      description: `在 PySide6 中，所有可視化介面元素皆繼承自 \`QWidget\`，統稱為元件（Widget）。掌握以下幾個高頻率基礎元件，就能組合出大多數的桌面表單介面：
+
+1. **QLabel（文字標籤）**：用來顯示唯讀文字、狀態說明或圖片，可用 \`setText()\` 動態更新內容。
+2. **QLineEdit（單行輸入框）**：供使用者輸入帳號、檔名或關鍵字。使用 \`setPlaceholderText()\` 設定灰字提示，並以 \`text()\` 取得目前輸入的字串。
+3. **QPushButton（按鈕）**：觸發特定動作的核心元件，例如儲存、搜尋或執行計算。
+4. **其他常用元件**：
+   - \`QTextEdit\`：多行文字編輯區。
+   - \`QCheckBox\`：核取方塊（可用 \`isChecked()\` 取得布林狀態）。
+   - \`QComboBox\`：下拉式選單（可用 \`addItems([...])\` 加入選項）。`,
+      codeSnippet: `import sys
+from PySide6.QtWidgets import (
+    QApplication,
+    QWidget,
+    QVBoxLayout,
+    QLabel,
+    QLineEdit,
+    QPushButton,
+    QCheckBox,
+    QComboBox,
+)
+
+
+class WidgetDemo(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle("PySide6 常用元件展示")
+        self.resize(420, 260)
+
+        layout = QVBoxLayout()
+
+        self.title_label = QLabel("請填寫基本設定：")
+        self.name_input = QLineEdit()
+        self.name_input.setPlaceholderText("請輸入您的名稱...")
+
+        self.role_combo = QComboBox()
+        self.role_combo.addItems(["初學者", "進階開發者", "自動化測試工程師"])
+
+        self.notify_check = QCheckBox("啟用執行完成提示")
+        self.notify_check.setChecked(True)
+
+        self.submit_btn = QPushButton("確認設定")
+        self.result_label = QLabel("尚未送出設定")
+
+        # 綁定按鈕點擊事件，讀取元件目前數值
+        self.submit_btn.clicked.connect(self.show_summary)
+
+        for widget in [
+            self.title_label,
+            self.name_input,
+            self.role_combo,
+            self.notify_check,
+            self.submit_btn,
+            self.result_label,
+        ]:
+            layout.addWidget(widget)
+
+        self.setLayout(layout)
+
+    def show_summary(self):
+        name = self.name_input.text().strip() or "訪客"
+        role = self.role_combo.currentText()
+        notify = "開啟" if self.notify_check.isChecked() else "關閉"
+        self.result_label.setText(f"您好，{name}（{role}）｜提示：{notify}")
+
+
+if __name__ == "__main__":
+    app = QApplication(sys.argv)
+    demo = WidgetDemo()
+    demo.show()
+    sys.exit(app.exec())`,
+      expectedOutput: `[本機桌面視窗執行結果]
+1. 視窗由上而下依序顯示標籤、單行輸入框、下拉選單、核取方塊與按鈕。
+2. 輸入名稱「Dean」、選擇身分並點擊「確認設定」。
+3. 下方結果標籤立即更新為：「您好，Dean（自動化測試工程師）｜提示：開啟」。`,
+      lineExplanations: [
+        { line: 'self.name_input.setPlaceholderText("請輸入您的名稱...")', desc: '在輸入框尚未填寫文字時顯示灰色提示字，提升操作體驗。' },
+        { line: 'self.role_combo.addItems([...])', desc: '一次加入多個字串選項至下拉選單 QComboBox。' },
+        { line: 'self.notify_check.isChecked()', desc: '回傳布林值（True / False），判斷核取方塊是否被勾選。' },
+        { line: 'self.name_input.text().strip()', desc: '取得輸入框字串並搭配 strip() 清除前後多餘空白。' }
+      ],
+      commonMistakes: [
+        {
+          error: "將元件設為區域變數而沒有存成 self 屬性",
+          why: "若在 `__init__` 中只寫 `name_input = QLineEdit()`，在其他方法（如 `show_summary`）內將無法存取該輸入框。",
+          fix: "凡是後續需要讀取或修改內容的元件，皆應加上 `self.` 儲存為實例屬性。"
+        }
+      ],
+      basicPractice: {
+        question: "在範例中新增一個「清除輸入」按鈕，點擊後呼叫 `self.name_input.clear()` 清空輸入框內容。",
+        hint: "建立 `QPushButton('清除輸入')`，將其 `clicked` 訊號連接至 `self.name_input.clear`。",
+        solution: `clear_btn = QPushButton("清除輸入")\nclear_btn.clicked.connect(self.name_input.clear)\nlayout.addWidget(clear_btn)`
+      },
+      advancedChallenge: {
+        question: "為密碼欄位設計一個 `QLineEdit`，並設定 `setEchoMode(QLineEdit.Password)` 使輸入字元以星號或圓點遮罩顯示。",
+        hint: "使用 `QLineEdit.Password` 枚舉值隱藏明文內容。",
+        solution: `pwd_input = QLineEdit()\npwd_input.setEchoMode(QLineEdit.Password)\npwd_input.setPlaceholderText("請輸入密碼")`
+      }
+    },
+
+    "7-3": {
+      id: "7-3",
+      stageId: 7,
+      categoryId: "pyside6",
+      runMode: "local-gui",
+      title: "7.3 佈局管理（Layout）：垂直、水平與格線",
+      enTitle: "Layout Management: VBox, HBox & Grid",
+      difficulty: "基礎",
+      estTime: "18 分鐘",
+      objectives: [
+        "理解為何不應使用固定座標（move）排版，而要採用 Layout 佈局管理器",
+        "掌握 QVBoxLayout（垂直）、QHBoxLayout（水平）與 QGridLayout（格線）的用法",
+        "學會使用巢狀佈局（addLayout）與彈性間距（addStretch）打造整齊介面"
+      ],
+      syntax: `vbox = QVBoxLayout()
+hbox = QHBoxLayout()
+grid = QGridLayout()
+
+grid.addWidget(widget, row, col)
+vbox.addLayout(hbox)
+vbox.addStretch()`,
+      description: `開發跨平台桌面介面時，不同作業系統的字體大小與螢幕解析度皆不相同。如果使用絕對像素座標排版，視窗一縮放就會重疊或留白。PySide6 提供三大核心佈局管理器解決這個問題：
+
+1. **QVBoxLayout（垂直佈局）**：將元件由上往下依序排列。
+2. **QHBoxLayout（水平佈局）**：將元件由左往右依序排列，常用於底部「確定 / 取消」按鈕列。
+3. **QGridLayout（格線佈局）**：類似表格，以 \`(row, column)\` 座標放置元件，非常適合登入表單或參數設定面板。
+4. **巢狀佈局（Nested Layout）**：使用 \`parent_layout.addLayout(child_layout)\` 組合多種佈局；搭配 \`addStretch()\` 可把按鈕推向右側或底部。`,
+      codeSnippet: `import sys
+from PySide6.QtWidgets import (
+    QApplication,
+    QWidget,
+    QVBoxLayout,
+    QHBoxLayout,
+    QGridLayout,
+    QLabel,
+    QLineEdit,
+    QPushButton,
+)
+
+
+class LayoutDemo(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle("PySide6 巢狀佈局範例")
+        self.resize(420, 200)
+
+        # 1. 表單區使用格線佈局 (QGridLayout)
+        form_grid = QGridLayout()
+        form_grid.addWidget(QLabel("主機位址 (Host):"), 0, 0)
+        form_grid.addWidget(QLineEdit("192.168.0.100"), 0, 1)
+        form_grid.addWidget(QLabel("通訊埠 (Port):"), 1, 0)
+        form_grid.addWidget(QLineEdit("502"), 1, 1)
+
+        # 2. 按鈕列使用水平佈局 (QHBoxLayout) + 左側彈性留白
+        btn_row = QHBoxLayout()
+        btn_row.addStretch()
+        btn_row.addWidget(QPushButton("取消"))
+        btn_row.addWidget(QPushButton("連線"))
+
+        # 3. 外層主佈局使用垂直佈局 (QVBoxLayout) 組合上下兩區
+        main_layout = QVBoxLayout()
+        main_layout.setSpacing(12)
+        main_layout.setContentsMargins(16, 16, 16, 16)
+        main_layout.addLayout(form_grid)
+        main_layout.addStretch()
+        main_layout.addLayout(btn_row)
+
+        self.setLayout(main_layout)
+
+
+if __name__ == "__main__":
+    app = QApplication(sys.argv)
+    window = LayoutDemo()
+    window.show()
+    sys.exit(app.exec())`,
+      expectedOutput: `[本機桌面視窗執行結果]
+1. 上方以 2x2 格線整齊排列「主機位址」與「通訊埠」標籤及輸入框。
+2. 右下角靠右對齊顯示「取消」與「連線」兩個按鈕。
+3. 拖曳放大或縮小視窗時，輸入框會自動延展，按鈕始終貼齊右下角。`,
+      lineExplanations: [
+        { line: 'form_grid.addWidget(QLabel("主機位址 (Host):"), 0, 0)', desc: '將標籤放入第 0 列、第 0 欄。' },
+        { line: 'btn_row.addStretch()', desc: '在水平佈局左側加入彈性伸縮空間，使右側按鈕自動靠右對齊。' },
+        { line: 'main_layout.addLayout(form_grid)', desc: '將子佈局嵌入主垂直佈局，形成清晰的階層結構。' },
+        { line: 'main_layout.setContentsMargins(16, 16, 16, 16)', desc: '設定佈局四邊（左、上、右、下）與視窗邊框的內距為 16px。' }
+      ],
+      commonMistakes: [
+        {
+          error: "直接對 QMainWindow 呼叫 self.setLayout(layout)",
+          why: "QMainWindow 本身已有內建的專屬佈局（包含選單列、工具列、狀態列），直接呼叫 setLayout 會無效並出現警告。",
+          fix: "在 QMainWindow 中，必須先建立一個容器 `central = QWidget()`，呼叫 `central.setLayout(layout)`，再執行 `self.setCentralWidget(central)`。"
+        }
+      ],
+      basicPractice: {
+        question: "在 `form_grid` 第 2 列新增一組「逾時秒數 (Timeout)」標籤與預設值為 `3` 的輸入框。",
+        hint: "使用 `form_grid.addWidget(..., 2, 0)` 與 `form_grid.addWidget(..., 2, 1)`。",
+        solution: `form_grid.addWidget(QLabel("逾時秒數 (Timeout):"), 2, 0)\nform_grid.addWidget(QLineEdit("3"), 2, 1)`
+      },
+      advancedChallenge: {
+        question: "將 `LayoutDemo` 改為繼承 `QMainWindow`，正確透過 `central_widget` 套用 `main_layout`。",
+        hint: "建立 `container = QWidget()` 並呼叫 `container.setLayout(main_layout)` 與 `self.setCentralWidget(container)`。",
+        solution: `container = QWidget()\ncontainer.setLayout(main_layout)\nself.setCentralWidget(container)`
+      }
+    },
+
+    // -------------------------------------------------------------------------
+    // 階段八：PySide6 訊號槽與實戰應用（PySide6 學習）
+    // -------------------------------------------------------------------------
+    "8-1": {
+      id: "8-1",
+      stageId: 8,
+      categoryId: "pyside6",
+      runMode: "local-gui",
+      title: "8.1 訊號與槽（Signals & Slots）事件驅動機制",
+      enTitle: "Signals and Slots Mechanism",
+      difficulty: "基礎",
+      estTime: "18 分鐘",
+      objectives: [
+        "理解 Qt 核心的 Signals（訊號）與 Slots（槽函式）解耦設計",
+        "學會連接常見內建訊號：clicked、textChanged 與 currentTextChanged",
+        "學會使用 Signal() 與 @Slot() 裝飾器定義自訂訊號與槽"
+      ],
+      syntax: `# 內建訊號連接槽函式
+button.clicked.connect(self.on_click)
+line_edit.textChanged.connect(self.on_text_changed)
+
+# 自訂訊號
+class Worker(QObject):
+    finished = Signal(str)`,
+      description: `圖形介面屬於**事件驅動（Event-Driven）**程式設計。在 PySide6 中，元件之間的溝通透過「訊號（Signal）」與「槽（Slot）」完成：
+
+1. **訊號（Signal）**：當事件發生時由元件發出的通知，例如按鈕被點擊（\`clicked\`）、輸入框文字變更（\`textChanged\`）、下拉選單切換（\`currentTextChanged\`）。
+2. **槽（Slot）**：用來接收訊號並執行處理邏輯的函式或方法。任何 Python 可呼叫物件皆可當作槽，加上 \`@Slot()\` 裝飾器可提升效能並明確宣告參數型態。
+3. **連接語法**：\`發送者.訊號.connect(接收函式)\`。注意：傳入的是**函式參考本身**，不可加上括號 \`()\`，否則會在啟動時立刻被執行。
+4. **傳遞額外參數**：若需要將特定參數傳給槽函式，可使用 \`lambda\`（例如 \`lambda: self.add_value(10)\`）。`,
+      codeSnippet: `import sys
+from PySide6.QtCore import Slot
+from PySide6.QtWidgets import (
+    QApplication,
+    QWidget,
+    QVBoxLayout,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QPushButton,
+)
+
+
+class SignalSlotDemo(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle("訊號與槽 (Signals & Slots) 練習")
+        self.resize(420, 220)
+        self.counter = 0
+
+        layout = QVBoxLayout()
+
+        # 即時監聽輸入框文字變更
+        self.input_box = QLineEdit()
+        self.input_box.setPlaceholderText("輸入任意文字，下方即時統計字數...")
+        self.char_count_label = QLabel("目前字數：0")
+
+        # 計數器按鈕區
+        self.count_label = QLabel("目前計數：0")
+        btn_row = QHBoxLayout()
+        self.btn_plus = QPushButton("+1")
+        self.btn_plus_five = QPushButton("+5")
+        self.btn_reset = QPushButton("歸零")
+
+        btn_row.addWidget(self.btn_plus)
+        btn_row.addWidget(self.btn_plus_five)
+        btn_row.addWidget(self.btn_reset)
+
+        # 連接訊號與槽
+        self.input_box.textChanged.connect(self.on_text_changed)
+        self.btn_plus.clicked.connect(lambda: self.update_counter(1))
+        self.btn_plus_five.clicked.connect(lambda: self.update_counter(5))
+        self.btn_reset.clicked.connect(self.reset_counter)
+
+        layout.addWidget(self.input_box)
+        layout.addWidget(self.char_count_label)
+        layout.addWidget(self.count_label)
+        layout.addLayout(btn_row)
+        self.setLayout(layout)
+
+    @Slot(str)
+    def on_text_changed(self, text: str):
+        self.char_count_label.setText(f"目前字數：{len(text)}")
+
+    @Slot(int)
+    def update_counter(self, delta: int):
+        self.counter += delta
+        self.count_label.setText(f"目前計數：{self.counter}")
+
+    @Slot()
+    def reset_counter(self):
+        self.counter = 0
+        self.count_label.setText("目前計數：0")
+
+
+if __name__ == "__main__":
+    app = QApplication(sys.argv)
+    demo = SignalSlotDemo()
+    demo.show()
+    sys.exit(app.exec())`,
+      expectedOutput: `[本機桌面視窗執行結果]
+1. 在輸入框鍵入「PySide6」，字數標籤即時更新為「目前字數：7」。
+2. 點擊「+1」與「+5」，計數標籤依序更新為 1、6。
+3. 點擊「歸零」，計數重設為 0。`,
+      lineExplanations: [
+        { line: 'self.input_box.textChanged.connect(self.on_text_changed)', desc: '每次輸入框內容變動，textChanged 訊號會自動將最新字串傳入 on_text_changed。' },
+        { line: 'self.btn_plus_five.clicked.connect(lambda: self.update_counter(5))', desc: '利用 lambda 包裝額外引數 5，避免 connect 時立刻執行函式。' },
+        { line: '@Slot(str)', desc: '宣告此方法為接收字串參數的 Qt 槽函式，有助於型態檢查與執行效率。' }
+      ],
+      commonMistakes: [
+        {
+          error: "TypeError: 'NoneType' object is not callable（connect 時誤加括號）",
+          why: "寫成 `btn.clicked.connect(self.reset_counter())` 會立刻執行函式並將傳回值 None 傳給 connect。",
+          fix: "移除結尾括號，正確寫法為 `btn.clicked.connect(self.reset_counter)`。"
+        }
+      ],
+      basicPractice: {
+        question: "新增一顆「-1」按鈕，點擊後將計數器減 1。",
+        hint: "建立 `QPushButton('-1')` 並連接 `lambda: self.update_counter(-1)`。",
+        solution: `btn_minus = QPushButton("-1")\nbtn_minus.clicked.connect(lambda: self.update_counter(-1))\nbtn_row.addWidget(btn_minus)`
+      },
+      advancedChallenge: {
+        question: "在 `on_text_changed` 中加入判斷：當字數超過 20 字時，將 `char_count_label` 文字顏色改為紅色。",
+        hint: "使用 `setStyleSheet('color: red;')` 與 `setStyleSheet('')` 切換樣式。",
+        solution: `if len(text) > 20:\n    self.char_count_label.setStyleSheet("color: red;")\nelse:\n    self.char_count_label.setStyleSheet("")`
+      }
+    },
+
+    "8-2": {
+      id: "8-2",
+      stageId: 8,
+      categoryId: "pyside6",
+      runMode: "local-gui",
+      title: "8.2 常用對話框與選單列：QMessageBox 與 QFileDialog",
+      enTitle: "Dialogs, Menu Bar & Status Bar",
+      difficulty: "中級",
+      estTime: "20 分鐘",
+      objectives: [
+        "學會使用 QMessageBox 顯示資訊、警告與「是/否」確認對話框",
+        "學會使用 QFileDialog 讓使用者挑選本機檔案並取得檔案路徑",
+        "掌握 QMainWindow 內建的選單列（menuBar）與狀態列（statusBar）"
+      ],
+      syntax: `# 資訊與確認對話框
+QMessageBox.information(self, "標題", "訊息內容")
+reply = QMessageBox.question(self, "確認", "確定要清除嗎？")
+
+# 開啟檔案選擇器
+file_path, _ = QFileDialog.getOpenFileName(self, "選擇檔案", "", "Text Files (*.txt)")`,
+      description: `實務桌面軟體常需要提醒使用者、確認危險操作或載入本機檔案。PySide6 內建了符合各作業系統原生風格的標準對話框與主視窗架構：
+
+1. **QMessageBox（訊息對話框）**：
+   - \`QMessageBox.information()\`：一般完成提示。
+   - \`QMessageBox.warning()\`：錯誤或防呆警告。
+   - \`QMessageBox.question()\`：詢問使用者 Yes / No，並依回傳值 \`QMessageBox.Yes\` 決定是否繼續執行。
+2. **QFileDialog（檔案對話框）**：
+   - \`getOpenFileName()\` 會回傳一個元組 \`(檔案路徑, 篩選器)\`，若使用者按下取消則路徑為空字串 \`""\`。
+3. **選單列與狀態列**：
+   - \`QMainWindow\` 內建 \`self.menuBar()\` 與 \`self.statusBar()\`，搭配 \`QAction\` 即可建立「檔案 → 開啟 / 離開」等專業桌面選單。`,
+      codeSnippet: `import sys
+from PySide6.QtGui import QAction
+from PySide6.QtWidgets import (
+    QApplication,
+    QMainWindow,
+    QWidget,
+    QVBoxLayout,
+    QPushButton,
+    QLabel,
+    QMessageBox,
+    QFileDialog,
+)
+
+
+class DialogDemo(QMainWindow):
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle("對話框與選單列範例")
+        self.resize(460, 240)
+
+        # 建立選單列
+        file_menu = self.menuBar().addMenu("檔案(&F)")
+        open_action = QAction("開啟文字檔...", self)
+        open_action.triggered.connect(self.open_file)
+        exit_action = QAction("離開", self)
+        exit_action.triggered.connect(self.close)
+        file_menu.addAction(open_action)
+        file_menu.addSeparator()
+        file_menu.addAction(exit_action)
+
+        # 中央畫面
+        central = QWidget()
+        layout = QVBoxLayout()
+
+        self.path_label = QLabel("尚未選擇檔案")
+        btn_open = QPushButton("選擇本機檔案 (QFileDialog)")
+        btn_confirm = QPushButton("測試確認對話框 (QMessageBox)")
+
+        btn_open.clicked.connect(self.open_file)
+        btn_confirm.clicked.connect(self.ask_confirm)
+
+        layout.addWidget(self.path_label)
+        layout.addWidget(btn_open)
+        layout.addWidget(btn_confirm)
+        central.setLayout(layout)
+        self.setCentralWidget(central)
+
+        self.statusBar().showMessage("系統就緒")
+
+    def open_file(self):
+        file_path, _ = QFileDialog.getOpenFileName(
+            self,
+            "選擇要讀取的檔案",
+            "",
+            "文字檔 (*.txt *.log *.csv);;所有檔案 (*.*)",
+        )
+        if file_path:
+            self.path_label.setText(f"已選擇：{file_path}")
+            self.statusBar().showMessage("已載入檔案路徑", 3000)
+
+    def ask_confirm(self):
+        reply = QMessageBox.question(
+            self,
+            "操作確認",
+            "確定要清除目前顯示的檔案路徑嗎？",
+            QMessageBox.Yes | QMessageBox.No,
+        )
+        if reply == QMessageBox.Yes:
+            self.path_label.setText("尚未選擇檔案")
+            QMessageBox.information(self, "完成", "已成功清除路徑。")
+
+
+if __name__ == "__main__":
+    app = QApplication(sys.argv)
+    window = DialogDemo()
+    window.show()
+    sys.exit(app.exec())`,
+      expectedOutput: `[本機桌面視窗執行結果]
+1. 視窗上方顯示「檔案(F)」選單，底部顯示狀態列「系統就緒」。
+2. 點擊「選擇本機檔案」會彈出系統原生檔案總管，選定後顯示完整路徑。
+3. 點擊「測試確認對話框」會彈出 Yes/No 視窗，按 Yes 後清除路徑並顯示完成提示。`,
+      lineExplanations: [
+        { line: 'file_path, _ = QFileDialog.getOpenFileName(...)', desc: '解包回傳元組取得檔案路徑；第二個元素為所選篩選器名稱，通常以 _ 忽略。' },
+        { line: 'if file_path:', desc: '防呆檢查：當使用者在檔案視窗按「取消」時會回傳空字串，避免後續讀檔錯誤。' },
+        { line: 'self.statusBar().showMessage("已載入檔案路徑", 3000)', desc: '在底部狀態列顯示訊息 3000 毫秒（3 秒）後自動恢復。' }
+      ],
+      commonMistakes: [
+        {
+          error: "忘記解包 QFileDialog.getOpenFileName() 的回傳值",
+          why: "直接寫 `path = QFileDialog.getOpenFileName(...)` 會得到一個 tuple，直接傳給 `open(path)` 會引發 TypeError。",
+          fix: "務必使用 `file_path, _ = QFileDialog.getOpenFileName(...)` 取得字串路徑。"
+        }
+      ],
+      basicPractice: {
+        question: "在選單列新增一個「說明(&H)」選單與「關於本程式」項目，點擊時跳出 `QMessageBox.information` 顯示版本資訊。",
+        hint: "使用 `self.menuBar().addMenu('說明(&H)')` 並建立對應的 `QAction`。",
+        solution: `help_menu = self.menuBar().addMenu("說明(&H)")\nabout_action = QAction("關於本程式", self)\nabout_action.triggered.connect(lambda: QMessageBox.information(self, "關於", "PySide6 教學範例 v1.0"))\nhelp_menu.addAction(about_action)`
+      },
+      advancedChallenge: {
+        question: "搭配 `QFileDialog.getSaveFileName()` 實作另存新檔對話框，讓使用者指定 `.txt` 儲存路徑。",
+        hint: "語法與 `getOpenFileName` 幾乎相同，同樣會回傳 `(save_path, _)`。",
+        solution: `save_path, _ = QFileDialog.getSaveFileName(self, "另存新檔", "output.txt", "文字檔 (*.txt)")`
+      }
+    },
+
+    "8-3": {
+      id: "8-3",
+      stageId: 8,
+      categoryId: "pyside6",
+      runMode: "local-gui",
+      title: "8.3 PySide6 實戰小工具：桌面文字處理器",
+      enTitle: "Mini Project: Desktop Text Utility",
+      difficulty: "進階",
+      estTime: "25 分鐘",
+      objectives: [
+        "整合 PySide6 主視窗、巢狀佈局、訊號槽與檔案對話框",
+        "將前六階段學過的 Python 字串處理能力封裝成實用的桌面小工具",
+        "學會使用 QTextEdit 進行多行文字讀取、轉換與存檔"
+      ],
+      syntax: `# 讀取與寫入多行文字框
+raw_text = self.editor.toPlainText()
+self.editor.setPlainText(processed_text)`,
+      description: `這個實戰單元將把 **Python 字串處理** 與 **PySide6 桌面介面** 完整結合，打造一支可直接用於日常工作的「桌面文字處理小工具」。
+
+功能規格如下：
+1. **多行編輯區（QTextEdit）**：支援貼上多行文字或從本機 \`.txt\` 檔載入。
+2. **一鍵字串轉換按鈕列**：
+   - 轉大寫（\`upper()\`）
+   - 轉小寫（\`lower()\`）
+   - 去除每行前後空白與空行（\`strip()\`）
+3. **即時狀態列統計**：當文字內容變更時，自動統計總字元數與行數並更新底部 \`statusBar\`。
+4. **檔案儲存**：透過 \`QFileDialog.getSaveFileName\` 以 UTF-8 編碼將處理結果存回本機硬碟。`,
+      codeSnippet: `import sys
+from PySide6.QtWidgets import (
+    QApplication,
+    QMainWindow,
+    QWidget,
+    QVBoxLayout,
+    QHBoxLayout,
+    QTextEdit,
+    QPushButton,
+    QMessageBox,
+    QFileDialog,
+)
+
+
+class DesktopTextTool(QMainWindow):
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle("PySide6 實戰：桌面文字處理工具")
+        self.resize(640, 420)
+
+        central = QWidget()
+        main_layout = QVBoxLayout()
+
+        # 多行文字編輯區
+        self.editor = QTextEdit()
+        self.editor.setPlaceholderText("請在此輸入或貼上多行文字...")
+        self.editor.textChanged.connect(self.update_stats)
+
+        # 功能按鈕列
+        btn_row = QHBoxLayout()
+        btn_upper = QPushButton("全部轉大寫")
+        btn_lower = QPushButton("全部轉小寫")
+        btn_clean = QPushButton("清理空白與空行")
+        btn_save = QPushButton("儲存為 TXT")
+
+        btn_upper.clicked.connect(lambda: self.transform_text("upper"))
+        btn_lower.clicked.connect(lambda: self.transform_text("lower"))
+        btn_clean.clicked.connect(lambda: self.transform_text("clean"))
+        btn_save.clicked.connect(self.save_to_file)
+
+        for btn in [btn_upper, btn_lower, btn_clean, btn_save]:
+            btn_row.addWidget(btn)
+
+        main_layout.addWidget(self.editor)
+        main_layout.addLayout(btn_row)
+        central.setLayout(main_layout)
+        self.setCentralWidget(central)
+
+        self.update_stats()
+
+    def transform_text(self, mode: str):
+        text = self.editor.toPlainText()
+        if not text.strip():
+            QMessageBox.warning(self, "提醒", "請先輸入文字再進行轉換。")
+            return
+
+        if mode == "upper":
+            result = text.upper()
+        elif mode == "lower":
+            result = text.lower()
+        elif mode == "clean":
+            lines = [line.strip() for line in text.splitlines() if line.strip()]
+            result = "\\n".join(lines)
+        else:
+            result = text
+
+        self.editor.setPlainText(result)
+        self.statusBar().showMessage(f"已完成轉換：{mode}", 2500)
+
+    def update_stats(self):
+        text = self.editor.toPlainText()
+        line_count = len(text.splitlines()) if text else 0
+        self.statusBar().showMessage(f"字元數：{len(text)} ｜ 行數：{line_count}")
+
+    def save_to_file(self):
+        save_path, _ = QFileDialog.getSaveFileName(
+            self, "儲存處理結果", "cleaned_text.txt", "文字檔 (*.txt)"
+        )
+        if not save_path:
+            return
+        with open(save_path, "w", encoding="utf-8") as f:
+            f.write(self.editor.toPlainText())
+        QMessageBox.information(self, "儲存成功", f"已將文字儲存至：\\n{save_path}")
+
+
+if __name__ == "__main__":
+    app = QApplication(sys.argv)
+    tool = DesktopTextTool()
+    tool.show()
+    sys.exit(app.exec())`,
+      expectedOutput: `[本機桌面視窗執行結果]
+1. 開啟 640x420 的桌面文字處理工具視窗，包含多行文字框與 4 顆操作按鈕。
+2. 貼上含多餘空白與空行的文字後，底部狀態列即時顯示字元數與行數。
+3. 點擊「清理空白與空行」會立即整理文字內容，點擊「儲存為 TXT」可將結果匯出成 UTF-8 文字檔。`,
+      lineExplanations: [
+        { line: 'text = self.editor.toPlainText()', desc: '從 QTextEdit 取得純文字字串，適合搭配 Python 字串方法處理。' },
+        { line: 'lines = [line.strip() for line in text.splitlines() if line.strip()]', desc: '結合清單生成式與 strip()，一次移除每行前後空白與完全空白的行。' },
+        { line: 'with open(save_path, "w", encoding="utf-8") as f:', desc: '明確指定 UTF-8 編碼存檔，確保繁體中文在 Windows 環境不會亂碼。' }
+      ],
+      commonMistakes: [
+        {
+          error: "儲存中文文字檔時未指定 encoding='utf-8'",
+          why: "在 Windows 環境下，Python 的 `open()` 預設編碼可能為 cp950，遇到特殊符號或跨平台開啟時容易出現 UnicodeEncodeError 或亂碼。",
+          fix: "讀寫文字檔時一律加上 `encoding='utf-8'`。"
+        }
+      ],
+      basicPractice: {
+        question: "在工具中新增一顆「字元反轉」按鈕，將文字框內容以切片 `text[::-1]` 反轉顯示。",
+        hint: "在 `transform_text` 中加入 `elif mode == 'reverse': result = text[::-1]`。",
+        solution: `elif mode == "reverse":\n    result = text[::-1]`
+      },
+      advancedChallenge: {
+        question: "新增一顆「載入 TXT」按鈕，使用 `QFileDialog.getOpenFileName` 讀取本機 UTF-8 文字檔並顯示於 `self.editor`。",
+        hint: "開啟檔案後以 `self.editor.setPlainText(content)` 寫入編輯區。",
+        solution: `path, _ = QFileDialog.getOpenFileName(self, "開啟文字檔", "", "文字檔 (*.txt)")\nif path:\n    with open(path, "r", encoding="utf-8") as f:\n        self.editor.setPlainText(f.read())`
       }
     }
   }

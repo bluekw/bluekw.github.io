@@ -40,13 +40,19 @@ const DashboardViewComponent = {
     });
 
     // 動態成就徽章
+    const pysideStageIds = [7, 8];
+    const pysideLessonIds = CURRICULUM_DATA.stages
+      .filter(s => pysideStageIds.includes(s.id))
+      .flatMap(s => s.lessonIds);
+
     const badges = [
       { name: "字串啟航", desc: "完成第 1 階段所有基礎課程", unlocked: CURRICULUM_DATA.stages[0].lessonIds.every(id => completedLessons.includes(id)) },
       { name: "操作好手", desc: "完成第 2 階段運算與方法", unlocked: CURRICULUM_DATA.stages[1].lessonIds.every(id => completedLessons.includes(id)) },
       { name: "搜尋專家", desc: "完成第 3 階段搜尋與拆分", unlocked: CURRICULUM_DATA.stages[2].lessonIds.every(id => completedLessons.includes(id)) },
       { name: "格式化達人", desc: "完成第 4 階段 f-string 與資料處理", unlocked: CURRICULUM_DATA.stages[3].lessonIds.every(id => completedLessons.includes(id)) },
       { name: "進階大師", desc: "完成第 5 階段編碼與正則表達式", unlocked: CURRICULUM_DATA.stages[4].lessonIds.every(id => completedLessons.includes(id)) },
-      { name: "實戰宗師", desc: "實作完成全部 5 大專題工具", unlocked: completedProjects.length === 5 }
+      { name: "實戰宗師", desc: "實作完成全部 5 大專題工具", unlocked: completedProjects.length === 5 },
+      { name: "PySide6 視窗達人", desc: "完成 PySide6 學習全部 6 個桌面 GUI 單元", unlocked: pysideLessonIds.length > 0 && pysideLessonIds.every(id => completedLessons.includes(id)) }
     ];
 
     let badgesHtml = '';
@@ -121,7 +127,7 @@ const DashboardViewComponent = {
           <!-- 階段進度細項 -->
           <div class="col-lg-6">
             <div class="card-custom p-4 h-100">
-              <h2 class="h5 fw-bold mb-3 border-bottom pb-2">六大階段完成進度</h2>
+              <h2 class="h5 fw-bold mb-3 border-bottom pb-2">各階段完成進度</h2>
               ${stageProgressHtml}
               ${totalToc > 0 ? `
                 <div class="mt-4 pt-3 border-top">

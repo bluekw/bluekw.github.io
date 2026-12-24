@@ -34,6 +34,8 @@ const requiredFiles = [
   'js/python-curriculum-part1.js',
   'js/python-curriculum-part2.js',
   'js/python-curriculum-part3.js',
+  'js/pcc3e-part1.js',
+  'js/pcc3e-part2.js',
   'js/curriculum-data.js',
   'js/toc-data.js',
   'js/quiz-data.js',

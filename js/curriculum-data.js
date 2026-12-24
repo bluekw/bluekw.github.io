@@ -12,10 +12,14 @@ if (typeof require !== 'undefined') {
   const part1 = require('./python-curriculum-part1.js');
   const part2 = require('./python-curriculum-part2.js');
   const part3 = require('./python-curriculum-part3.js');
+  const pccPart1 = require('./pcc3e-part1.js');
+  const pccPart2 = require('./pcc3e-part2.js');
   if (typeof window !== 'undefined') {
     window.PYTHON_CURRICULUM_PART1 = part1;
     window.PYTHON_CURRICULUM_PART2 = part2;
     window.PYTHON_CURRICULUM_PART3 = part3;
+    window.PCC3E_PART1 = pccPart1;
+    window.PCC3E_PART2 = pccPart2;
   }
 }
 
@@ -28,6 +32,14 @@ const CURRICULUM_DATA = {
       icon: "📘",
       description: "完整 15 章系統化教學：涵蓋 Python 簡介、資料型別、容器、選擇與迴圈、函式遞迴、模組類別、檔案 I/O、標準函式庫、網頁爬蟲、SQLite/MySQL 資料庫、第三方模組與 YouBike 資料分析實戰。",
       stageIds: [101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115]
+    },
+    {
+      id: "pcc3e",
+      title: "從入門到實踐 (第3版 CH1–CH20)",
+      enTitle: "Python Crash Course (3rd Edition)",
+      icon: "🚀",
+      description: "參考 Eric Matthes《Python 程式設計：從入門到實踐（第 3 版）》完整 20 章與附錄 A～E：涵蓋基礎語法、pathlib 與 pytest、Pygame 遊戲、Matplotlib/Plotly 視覺化、API 與 Django 雲端部署。",
+      stageIds: [201, 202, 203, 204, 205]
     },
     {
       id: "string",
@@ -2613,11 +2625,13 @@ if __name__ == "__main__":
   }
 };
 
-// 合併 CH1–CH15 完整 Python 教學課程模組
+// 合併 CH1–CH15 完整 Python 教學與《從入門到實踐（第 3 版）》課程模組
 [
   typeof window !== 'undefined' ? window.PYTHON_CURRICULUM_PART1 : null,
   typeof window !== 'undefined' ? window.PYTHON_CURRICULUM_PART2 : null,
-  typeof window !== 'undefined' ? window.PYTHON_CURRICULUM_PART3 : null
+  typeof window !== 'undefined' ? window.PYTHON_CURRICULUM_PART3 : null,
+  typeof window !== 'undefined' ? window.PCC3E_PART1 : null,
+  typeof window !== 'undefined' ? window.PCC3E_PART2 : null
 ].forEach(part => {
   if (part && Array.isArray(part.stages) && part.lessons) {
     CURRICULUM_DATA.stages.push(...part.stages);

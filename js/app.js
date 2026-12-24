@@ -130,7 +130,7 @@ const App = {
     const progressPercent = totalLessons > 0 ? Math.round((completedLessons.length / totalLessons) * 100) : 0;
     const stats = StorageManager.getQuizStats();
 
-    // 學習類別卡片
+    // 學習類別卡片（三欄呈現）
     let categoryCardsHtml = '';
     const categories = CURRICULUM_DATA.categories || [];
     categories.forEach(cat => {
@@ -141,16 +141,16 @@ const App = {
       const firstLessonId = catLessonIds[0] || '1-1';
 
       categoryCardsHtml += `
-        <div class="col-md-6 mb-4">
+        <div class="col-md-6 col-lg-4 mb-4">
           <div class="card-custom h-100 d-flex flex-column justify-content-between p-4">
             <div>
               <div class="d-flex justify-content-between align-items-center mb-2">
                 <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1">
                   ${cat.icon} 學習類別
                 </span>
-                <span class="small fw-bold text-muted">${catStages.length} 階段 ｜ ${catDone}/${catLessonIds.length} 單元</span>
+                <span class="small fw-bold text-muted">${catStages.length} 章節 ｜ ${catDone}/${catLessonIds.length} 單元</span>
               </div>
-              <h3 class="h4 fw-bold mb-1">${cat.title}</h3>
+              <h3 class="h5 fw-bold mb-1">${cat.title}</h3>
               <div class="text-muted small mb-2">${cat.enTitle}</div>
               <p class="text-muted small mb-3">${cat.description}</p>
             </div>
@@ -160,10 +160,10 @@ const App = {
               </div>
               <div class="d-flex gap-2">
                 <a href="#/courses?category=${cat.id}" class="btn btn-sm btn-primary-custom flex-grow-1">
-                  瀏覽類別課程
+                  瀏覽類別目錄
                 </a>
                 <a href="#/course/${firstLessonId}" class="btn btn-sm btn-outline-custom">
-                  立即開始 →
+                  開始 →
                 </a>
               </div>
             </div>
@@ -172,18 +172,39 @@ const App = {
       `;
     });
 
+    // 預設在首頁路線圖顯示的類別（可互動切換）
+    const activeRoadmapCat = this.homeRoadmapCategory || 'python-complete';
+    const roadmapStages = activeRoadmapCat === 'all'
+      ? CURRICULUM_DATA.stages
+      : CURRICULUM_DATA.stages.filter(s => s.categoryId === activeRoadmapCat);
+
+    let roadmapTabsHtml = '';
+    categories.forEach(cat => {
+      roadmapTabsHtml += `
+        <button type="button" class="category-tab-btn ${activeRoadmapCat === cat.id ? 'active' : ''}" onclick="App.setHomeRoadmapCategory('${cat.id}')">
+          ${cat.icon} ${cat.title}
+        </button>
+      `;
+    });
+    roadmapTabsHtml += `
+      <button type="button" class="category-tab-btn ${activeRoadmapCat === 'all' ? 'active' : ''}" onclick="App.setHomeRoadmapCategory('all')">
+        📚 全部章節 (${CURRICULUM_DATA.stages.length})
+      </button>
+    `;
+
     // 各階段卡片
     let stageCardsHtml = '';
-    CURRICULUM_DATA.stages.forEach(stage => {
+    roadmapStages.forEach(stage => {
       const stageDone = stage.lessonIds.filter(id => completedLessons.includes(id)).length;
       const cat = categories.find(c => c.id === stage.categoryId);
+      const badgeLabel = stage.shortLabel || `階段 ${stage.id}`;
       stageCardsHtml += `
         <div class="col-md-6 col-lg-4 mb-4">
           <div class="card-custom h-100 d-flex flex-column justify-content-between p-4">
             <div>
               <div class="d-flex justify-content-between align-items-center mb-2">
                 <div class="d-flex align-items-center gap-1 flex-wrap">
-                  <span class="stage-badge ${stage.badgeClass}">階段 ${stage.id}</span>
+                  <span class="stage-badge ${stage.badgeClass}">${badgeLabel}</span>
                   ${cat ? `<span class="badge bg-light text-secondary border small">${cat.icon} ${cat.title}</span>` : ''}
                 </div>
                 <span class="small fw-bold text-muted">${stageDone}/${stage.lessonIds.length} 單元</span>
@@ -196,7 +217,7 @@ const App = {
                 <div class="progress-bar-fill" style="width: ${Math.round((stageDone / stage.lessonIds.length) * 100)}%;"></div>
               </div>
               <a href="#/course/${stage.lessonIds[0]}" class="btn btn-sm btn-outline-custom w-100">
-                開始此階段課程 →
+                開始此章節課程 →
               </a>
             </div>
           </div>
@@ -209,24 +230,24 @@ const App = {
       <section class="hero-section">
         <div class="container-xl">
           <div class="hero-badges">
-            <span class="hero-badge-item">🚀 專為初學者打造</span>
+            <span class="hero-badge-item">📘 Python 完整教學 (CH1–CH15)</span>
             <span class="hero-badge-item">🔤 Python 字串處理</span>
-            <span class="hero-badge-item">🖥️ 新增：PySide6 學習</span>
+            <span class="hero-badge-item">🖥️ PySide6 學習</span>
             <span class="hero-badge-item">🇹🇼 全繁體中文 Taiwan</span>
           </div>
 
-          <h1 class="hero-title">Python 初學到進階：字串處理與 PySide6 學習攻略</h1>
+          <h1 class="hero-title">Python 初學到進階：全方位實戰教學平台</h1>
           <p class="hero-subtitle">
-            涵蓋「Python 字串處理」與「PySide6 學習」兩大主題類別：從語法基礎、正規表示式、5 大實戰文字工具，
-            一路進階到 Qt 官方 PySide6 跨平台桌面介面（GUI）開發。
+            涵蓋「Python 完整教學 (CH1–CH15)」、「Python 字串處理」與「PySide6 學習」三大主題類別，
+            從語法入門、容器、函式與類別，一路進階至網頁爬蟲、資料庫、YouBike 資料分析與桌面 GUI 開發。
           </p>
 
           <div class="d-flex flex-wrap justify-content-center gap-3 mb-4">
-            <a href="#/course/1-1" class="btn btn-lg btn-primary-custom px-4 py-2">
-              🚀 開始 Python 字串課程
+            <a href="#/courses?category=python-complete" class="btn btn-lg btn-primary-custom px-4 py-2">
+              📘 進入 CH1–CH15 完整教學
             </a>
             <a href="#/courses?category=pyside6" class="btn btn-lg btn-outline-custom px-4 py-2">
-              🖥️ 進入 PySide6 學習
+              🖥️ PySide6 學習
             </a>
             <a href="#/lab" class="btn btn-lg btn-outline-custom px-4 py-2">
               🧪 Python 實驗室
@@ -248,7 +269,7 @@ const App = {
         <div class="text-center mb-4">
           <h2 class="h3 fw-bold mb-2">學習類別總覽 (Course Categories)</h2>
           <p class="text-muted max-w-600 mx-auto">
-            依學習主題自由切換類別，循序掌握純 Python 資料處理與 PySide6 桌面應用程式開發。
+            三大主題類別自由切換，從 Python 核心語法到資料分析與跨平台桌面介面開發一次掌握。
           </p>
         </div>
 
@@ -259,11 +280,15 @@ const App = {
 
       <!-- 完整學習路徑 -->
       <section class="container-xl py-4">
-        <div class="text-center mb-5">
-          <h2 class="h3 fw-bold mb-2">八大階段完整學習路徑 (Learning Roadmap)</h2>
+        <div class="text-center mb-4">
+          <h2 class="h3 fw-bold mb-2">章節學習路徑 (Learning Roadmap)</h2>
           <p class="text-muted max-w-600 mx-auto">
-            課程由淺入深精心規劃，每個單元均附帶語法解說、可驗證範例、逐行說明與實戰挑戰。
+            切換下方類別標籤快速檢視各章節內容，每個單元均附帶語法解說、範例程式碼、逐行說明與實戰練習。
           </p>
+        </div>
+
+        <div class="category-tabs justify-content-center">
+          ${roadmapTabsHtml}
         </div>
 
         <div class="row">
@@ -300,6 +325,14 @@ const App = {
         </div>
       </section>
     `;
+  },
+
+  setHomeRoadmapCategory(catId) {
+    this.homeRoadmapCategory = catId;
+    const container = document.getElementById('main-content');
+    if (container) {
+      container.innerHTML = this.renderHome();
+    }
   }
 };
 

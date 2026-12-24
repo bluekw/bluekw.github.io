@@ -15,6 +15,27 @@ const DashboardViewComponent = {
     const completedProjects = StorageManager.getCompletedProjects();
     const lastRoute = StorageManager.getLastRoute();
 
+    // 類別完成度分析
+    let categoryProgressHtml = '';
+    (CURRICULUM_DATA.categories || []).forEach(cat => {
+      const catStages = CURRICULUM_DATA.stages.filter(s => cat.stageIds.includes(s.id));
+      const catLessonIds = catStages.flatMap(s => s.lessonIds);
+      const catDone = catLessonIds.filter(id => completedLessons.includes(id)).length;
+      const catPct = catLessonIds.length > 0 ? Math.round((catDone / catLessonIds.length) * 100) : 0;
+
+      categoryProgressHtml += `
+        <div class="mb-3">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <span class="small fw-bold">${cat.icon} ${cat.title}</span>
+            <span class="small text-muted">${catDone} / ${catLessonIds.length} 單元 (${catPct}%)</span>
+          </div>
+          <div class="progress-bar-custom">
+            <div class="progress-bar-fill" style="width: ${catPct}%;"></div>
+          </div>
+        </div>
+      `;
+    });
+
     // 階段別完成度分析
     let stageProgressHtml = '';
     CURRICULUM_DATA.stages.forEach(stage => {
@@ -40,6 +61,9 @@ const DashboardViewComponent = {
     const pysideLessonIds = CURRICULUM_DATA.stages
       .filter(s => pysideStageIds.includes(s.id))
       .flatMap(s => s.lessonIds);
+    const completeLessonIds = CURRICULUM_DATA.stages
+      .filter(s => s.categoryId === 'python-complete')
+      .flatMap(s => s.lessonIds);
 
     const badges = [
       { name: "字串啟航", desc: "完成第 1 階段所有基礎課程", unlocked: CURRICULUM_DATA.stages[0].lessonIds.every(id => completedLessons.includes(id)) },
@@ -48,7 +72,8 @@ const DashboardViewComponent = {
       { name: "格式化達人", desc: "完成第 4 階段 f-string 與資料處理", unlocked: CURRICULUM_DATA.stages[3].lessonIds.every(id => completedLessons.includes(id)) },
       { name: "進階大師", desc: "完成第 5 階段編碼與正則表達式", unlocked: CURRICULUM_DATA.stages[4].lessonIds.every(id => completedLessons.includes(id)) },
       { name: "實戰宗師", desc: "實作完成全部 5 大專題工具", unlocked: completedProjects.length === 5 },
-      { name: "PySide6 視窗達人", desc: "完成 PySide6 學習全部 6 個桌面 GUI 單元", unlocked: pysideLessonIds.length > 0 && pysideLessonIds.every(id => completedLessons.includes(id)) }
+      { name: "PySide6 視窗達人", desc: "完成 PySide6 學習全部 6 個桌面 GUI 單元", unlocked: pysideLessonIds.length > 0 && pysideLessonIds.every(id => completedLessons.includes(id)) },
+      { name: "Python 全修大師", desc: "完成 CH1–CH15 完整教學全部 70 個單元", unlocked: completeLessonIds.length > 0 && completeLessonIds.every(id => completedLessons.includes(id)) }
     ];
 
     let badgesHtml = '';
@@ -120,11 +145,17 @@ const DashboardViewComponent = {
         </div>
 
         <div class="row g-4 mb-4">
-          <!-- 階段進度細項 -->
+          <!-- 類別與階段進度細項 -->
           <div class="col-lg-6">
             <div class="card-custom p-4 h-100">
-              <h2 class="h5 fw-bold mb-3 border-bottom pb-2">各階段完成進度</h2>
-              ${stageProgressHtml}
+              <h2 class="h5 fw-bold mb-3 border-bottom pb-2">學習類別完成進度</h2>
+              ${categoryProgressHtml}
+              <details class="mt-3">
+                <summary class="small fw-bold text-primary" style="cursor: pointer;">展開查看所有章節詳細進度 (${CURRICULUM_DATA.stages.length} 章節)</summary>
+                <div class="mt-3">
+                  ${stageProgressHtml}
+                </div>
+              </details>
             </div>
           </div>
 

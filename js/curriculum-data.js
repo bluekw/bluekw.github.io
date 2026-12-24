@@ -8,8 +8,27 @@
  * 3. 範例程式碼皆符合標準 Python 3 語法，輸出結果保證可精確驗證。
  */
 
+if (typeof require !== 'undefined') {
+  const part1 = require('./python-curriculum-part1.js');
+  const part2 = require('./python-curriculum-part2.js');
+  const part3 = require('./python-curriculum-part3.js');
+  if (typeof window !== 'undefined') {
+    window.PYTHON_CURRICULUM_PART1 = part1;
+    window.PYTHON_CURRICULUM_PART2 = part2;
+    window.PYTHON_CURRICULUM_PART3 = part3;
+  }
+}
+
 const CURRICULUM_DATA = {
   categories: [
+    {
+      id: "python-complete",
+      title: "Python 完整教學 (CH1–CH15)",
+      enTitle: "Complete Python Tutorial",
+      icon: "📘",
+      description: "完整 15 章系統化教學：涵蓋 Python 簡介、資料型別、容器、選擇與迴圈、函式遞迴、模組類別、檔案 I/O、標準函式庫、網頁爬蟲、SQLite/MySQL 資料庫、第三方模組與 YouBike 資料分析實戰。",
+      stageIds: [101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115]
+    },
     {
       id: "string",
       title: "Python 字串處理",
@@ -2593,5 +2612,17 @@ if __name__ == "__main__":
     }
   }
 };
+
+// 合併 CH1–CH15 完整 Python 教學課程模組
+[
+  typeof window !== 'undefined' ? window.PYTHON_CURRICULUM_PART1 : null,
+  typeof window !== 'undefined' ? window.PYTHON_CURRICULUM_PART2 : null,
+  typeof window !== 'undefined' ? window.PYTHON_CURRICULUM_PART3 : null
+].forEach(part => {
+  if (part && Array.isArray(part.stages) && part.lessons) {
+    CURRICULUM_DATA.stages.push(...part.stages);
+    Object.assign(CURRICULUM_DATA.lessons, part.lessons);
+  }
+});
 
 window.CURRICULUM_DATA = CURRICULUM_DATA;

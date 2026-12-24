@@ -50,6 +50,20 @@ const App = {
       return;
     }
 
+    // 1.5 完整章節目錄 (CH1 ~ CH15)：#/toc 與 #/toc/:sectionId
+    if (hash === '#/toc') {
+      container.innerHTML = TocViewComponent.renderCatalog();
+      window.scrollTo(0, 0);
+      return;
+    }
+
+    if (hash.startsWith('#/toc/')) {
+      const sectionId = hash.replace('#/toc/', '').trim();
+      container.innerHTML = TocViewComponent.renderSection(sectionId);
+      window.scrollTo(0, 0);
+      return;
+    }
+
     // 2. 課程目錄：#/courses 或 #/courses?category=pyside6
     if (hash === '#/courses' || hash.startsWith('#/courses?')) {
       let categoryId = 'all';
@@ -80,13 +94,16 @@ const App = {
       return;
     }
 
-    // 5. Python 程式碼實驗室：#/lab 或 #/lab?lesson=1-1
+    // 5. Python 程式碼實驗室：#/lab 或 #/lab?lesson=1-1 或 #/lab?toc=1-1
     if (hash.startsWith('#/lab')) {
       let initialLessonId = null;
-      if (hash.includes('?lesson=')) {
-        initialLessonId = hash.split('?lesson=')[1];
+      let initialTocId = null;
+      if (hash.includes('?toc=')) {
+        initialTocId = hash.split('?toc=')[1].split('&')[0];
+      } else if (hash.includes('?lesson=')) {
+        initialLessonId = hash.split('?lesson=')[1].split('&')[0];
       }
-      container.innerHTML = LabViewComponent.render(initialLessonId);
+      container.innerHTML = LabViewComponent.render(initialLessonId, initialTocId);
       LabViewComponent.initListeners();
       window.scrollTo(0, 0);
       return;
@@ -231,6 +248,7 @@ const App = {
         <div class="container-xl">
           <div class="hero-badges">
             <span class="hero-badge-item">📘 Python 完整教學 (CH1–CH15)</span>
+            <span class="hero-badge-item">📑 互動課程目錄</span>
             <span class="hero-badge-item">🔤 Python 字串處理</span>
             <span class="hero-badge-item">🖥️ PySide6 學習</span>
             <span class="hero-badge-item">🇹🇼 全繁體中文 Taiwan</span>
@@ -238,13 +256,16 @@ const App = {
 
           <h1 class="hero-title">Python 初學到進階：全方位實戰教學平台</h1>
           <p class="hero-subtitle">
-            涵蓋「Python 完整教學 (CH1–CH15)」、「Python 字串處理」與「PySide6 學習」三大主題類別，
-            從語法入門、容器、函式與類別，一路進階至網頁爬蟲、資料庫、YouBike 資料分析與桌面 GUI 開發。
+            收錄 CH1–CH15 完整章節目錄與 70 節互動教學，並涵蓋「Python 字串處理」與「PySide6 學習」三大主題類別：
+            從語法基礎、容器、函式與類別，一路進階至網頁爬蟲、資料庫、YouBike 資料分析與 PySide6 桌面 GUI 開發。
           </p>
 
           <div class="d-flex flex-wrap justify-content-center gap-3 mb-4">
             <a href="#/courses?category=python-complete" class="btn btn-lg btn-primary-custom px-4 py-2">
               📘 進入 CH1–CH15 完整教學
+            </a>
+            <a href="#/toc" class="btn btn-lg btn-outline-custom px-4 py-2">
+              📑 瀏覽完整目錄
             </a>
             <a href="#/courses?category=pyside6" class="btn btn-lg btn-outline-custom px-4 py-2">
               🖥️ PySide6 學習
@@ -260,6 +281,29 @@ const App = {
             <span>已修單元：<strong>${completedLessons.length}/${totalLessons}</strong></span>
             <span>測驗得分：<strong>${stats.correctCount} 題</strong></span>
             <a href="#/dashboard" class="text-decoration-none fw-semibold">查看儀表板 →</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- 全書 15 章目錄快速導覽 -->
+      <section class="container-xl pt-5">
+        <div class="card-custom p-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+              <span class="badge bg-primary mb-1">NEW・完整 15 章・70 節大綱</span>
+              <h2 class="h4 fw-bold mb-0">Python 完整課程目錄 (CH1 ~ CH15)</h2>
+            </div>
+            <a href="#/toc" class="btn btn-sm btn-primary-custom">開啟完整目錄與搜尋 →</a>
+          </div>
+          <div class="row g-2">
+            ${window.TOC_DATA ? TOC_DATA.chapters.map(ch => `
+              <div class="col-md-6 col-lg-4">
+                <a href="#/toc/${ch.sections[0].id}" class="d-flex align-items-center justify-content-between p-2 px-3 rounded border bg-light text-decoration-none text-dark h-100">
+                  <span class="small fw-semibold text-truncate me-2">${CourseViewComponent.escapeHtml(ch.title)}</span>
+                  <span class="badge bg-white text-primary border">${ch.sections.length} 節</span>
+                </a>
+              </div>
+            `).join('') : ''}
           </div>
         </div>
       </section>

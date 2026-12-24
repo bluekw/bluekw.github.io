@@ -11,6 +11,7 @@
 
 const STORAGE_KEYS = {
   COMPLETED_LESSONS: 'py_edu_completed_lessons',
+  COMPLETED_TOC_SECTIONS: 'py_edu_completed_toc_sections',
   QUIZ_RESULTS: 'py_edu_quiz_results',
   COMPLETED_PROJECTS: 'py_edu_completed_projects',
   LAST_ROUTE: 'py_edu_last_route',
@@ -102,6 +103,27 @@ const StorageManager = {
     };
   },
 
+  // === 完整目錄章節進度管理 (CH1 ~ CH15) ===
+  getCompletedTocSections() {
+    return this._get(STORAGE_KEYS.COMPLETED_TOC_SECTIONS, []);
+  },
+
+  isTocSectionCompleted(sectionId) {
+    return this.getCompletedTocSections().includes(sectionId);
+  },
+
+  toggleTocSectionCompleted(sectionId) {
+    let list = this.getCompletedTocSections();
+    if (list.includes(sectionId)) {
+      list = list.filter(id => id !== sectionId);
+    } else {
+      list.push(sectionId);
+    }
+    this._set(STORAGE_KEYS.COMPLETED_TOC_SECTIONS, list);
+    this._notifyChange();
+    return list.includes(sectionId);
+  },
+
   // === 專題實作管理 ===
   getCompletedProjects() {
     return this._get(STORAGE_KEYS.COMPLETED_PROJECTS, []);
@@ -146,6 +168,7 @@ const StorageManager = {
   resetAllProgress() {
     try {
       localStorage.removeItem(STORAGE_KEYS.COMPLETED_LESSONS);
+      localStorage.removeItem(STORAGE_KEYS.COMPLETED_TOC_SECTIONS);
       localStorage.removeItem(STORAGE_KEYS.QUIZ_RESULTS);
       localStorage.removeItem(STORAGE_KEYS.COMPLETED_PROJECTS);
       localStorage.removeItem(STORAGE_KEYS.LAST_ROUTE);

@@ -35,11 +35,13 @@ const requiredFiles = [
   'js/python-curriculum-part2.js',
   'js/python-curriculum-part3.js',
   'js/curriculum-data.js',
+  'js/toc-data.js',
   'js/quiz-data.js',
   'js/projects-data.js',
   'js/pyodide-runner.js',
   'js/components/navbar.js',
   'js/components/course-view.js',
+  'js/components/toc-view.js',
   'js/components/quiz-view.js',
   'js/components/lab-view.js',
   'js/components/projects-view.js',
@@ -103,6 +105,16 @@ assert(p4Res.output.includes('| A | B |') && p4Res.output.includes('| --- | --- 
 const p5 = projects.find(p => p.id === 'p5');
 const p5Res = p5.execute('2026-10-31 發表於 test@example.com。', { clean_first: true });
 assert(p5Res.output.includes('2026-10-31') && p5Res.output.includes('test@example.com'), '專題五 (Text Analysis) 日期與信箱正則偵測正確');
+
+// 4. 驗證完整目錄資料 (CH1 ~ CH15, 70 小節)
+require(path.join(rootDir, 'js/toc-data.js'));
+const toc = window.TOC_DATA;
+assert(toc && Array.isArray(toc.chapters) && toc.chapters.length === 15, '完整目錄包含 CH1 ~ CH15 共 15 章');
+const allTocSections = toc.getAllSections();
+assert(allTocSections.length === 70, `完整目錄包含 70 個小節 (目前: ${allTocSections.length})`);
+assert(toc.getSectionById('1-1')?.section.title === '1-1 Python 簡介', '目錄首節 1-1 標題正確');
+assert(toc.getSectionById('9-3')?.section.title === '9-3 正規表示式(regular expression)', '目錄 9-3 標題正確');
+assert(toc.getSectionById('15-3')?.section.title === '15-3 製作YouBike剩餘車位數與可用車輛數圖表', '目錄末節 15-3 標題正確');
 
 console.log('='.repeat(60));
 console.log(`測試統計：通過 ${passed} 項，失敗 ${failed} 項。`);

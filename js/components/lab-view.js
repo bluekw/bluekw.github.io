@@ -20,12 +20,17 @@ print(greet(sample_name))
 print("字串長度:", len(sample_name))
 print("倒序反轉:", sample_name[::-1])`,
 
-  render(initialLessonId = null) {
-    if (initialLessonId && CURRICULUM_DATA.lessons[initialLessonId]) {
+  render(initialLessonId = null, initialTocId = null) {
+    if (initialTocId && window.TOC_DATA) {
+      const found = TOC_DATA.getSectionById(initialTocId);
+      if (found) {
+        this.currentCode = found.section.codeExample;
+      }
+    } else if (initialLessonId && CURRICULUM_DATA.lessons[initialLessonId]) {
       this.currentCode = CURRICULUM_DATA.lessons[initialLessonId].codeSnippet;
     }
 
-    // 建立範例下拉選項（僅納入支援瀏覽器沙盒執行之純 Python 課程）
+    // 建立範例下拉選項（僅納入支援瀏覽器沙盒執行之純 Python 課程與 CH1~CH15 目錄）
     let presetsHtml = '<option value="">-- 快速載入課程範例程式碼 --</option>';
     CURRICULUM_DATA.stages.forEach(st => {
       const runnableIds = st.lessonIds.filter(id => {
@@ -37,11 +42,24 @@ print("倒序反轉:", sample_name[::-1])`,
       presetsHtml += `<optgroup label="${st.title}">`;
       runnableIds.forEach(id => {
         const l = CURRICULUM_DATA.lessons[id];
-        const selected = id === initialLessonId ? 'selected' : '';
-        presetsHtml += `<option value="${id}" ${selected}>${l.title}</option>`;
+        const selected = !initialTocId && id === initialLessonId ? 'selected' : '';
+        presetsHtml += `<option value="lesson:${id}" ${selected}>${l.title}</option>`;
       });
       presetsHtml += `</optgroup>`;
     });
+
+    if (window.TOC_DATA) {
+      TOC_DATA.chapters.forEach(ch => {
+        const runnableSections = ch.sections.filter(sec => sec.browserRunnable);
+        if (runnableSections.length === 0) return;
+        presetsHtml += `<optgroup label="目錄：${ch.title}">`;
+        runnableSections.forEach(sec => {
+          const selected = initialTocId && sec.id === initialTocId ? 'selected' : '';
+          presetsHtml += `<option value="toc:${sec.id}" ${selected}>${sec.title}</option>`;
+        });
+        presetsHtml += `</optgroup>`;
+      });
+    }
 
     return `
       <div class="container-xl py-4">
@@ -186,15 +204,26 @@ print("倒序反轉:", sample_name[::-1])`,
     }
   },
 
-  loadPreset(lessonId) {
-    if (!lessonId) return;
-    const lesson = CURRICULUM_DATA.lessons[lessonId];
-    if (!lesson) return;
+  loadPreset(presetKey) {
+    if (!presetKey) return;
+    let code = null;
+
+    if (presetKey.startsWith('toc:') && window.TOC_DATA) {
+      const tocId = presetKey.slice(4);
+      const found = TOC_DATA.getSectionById(tocId);
+      if (found) code = found.section.codeExample;
+    } else {
+      const lessonId = presetKey.startsWith('lesson:') ? presetKey.slice(7) : presetKey;
+      const lesson = CURRICULUM_DATA.lessons[lessonId];
+      if (lesson) code = lesson.codeSnippet;
+    }
+
+    if (code === null) return;
 
     const editor = document.getElementById('lab-editor');
     if (editor) {
-      editor.value = lesson.codeSnippet;
-      this.currentCode = lesson.codeSnippet;
+      editor.value = code;
+      this.currentCode = code;
     }
   },
 

@@ -14,12 +14,14 @@ if (typeof require !== 'undefined') {
   const part3 = require('./python-curriculum-part3.js');
   const pccPart1 = require('./pcc3e-part1.js');
   const pccPart2 = require('./pcc3e-part2.js');
+  const lcPart = require('./leetcode-curriculum.js');
   if (typeof window !== 'undefined') {
     window.PYTHON_CURRICULUM_PART1 = part1;
     window.PYTHON_CURRICULUM_PART2 = part2;
     window.PYTHON_CURRICULUM_PART3 = part3;
     window.PCC3E_PART1 = pccPart1;
     window.PCC3E_PART2 = pccPart2;
+    window.LEETCODE_CURRICULUM = lcPart;
   }
 }
 
@@ -40,6 +42,14 @@ const CURRICULUM_DATA = {
       icon: "🚀",
       description: "參考 Eric Matthes《Python 程式設計：從入門到實踐（第 3 版）》完整 20 章與附錄 A～E：涵蓋基礎語法、pathlib 與 pytest、Pygame 遊戲、Matplotlib/Plotly 視覺化、API 與 Django 雲端部署。",
       stageIds: [201, 202, 203, 204, 205]
+    },
+    {
+      id: "leetcode",
+      title: "Python LeetCode 刷題 (22 題)",
+      enTitle: "LeetCode Practice (Easy–Medium)",
+      icon: "🧩",
+      description: "精選 22 題高頻演算法題型：雜湊表、堆疊、雙指針、滑動視窗、二分搜尋、鏈結串列、DP、Binary Tree、BFS/DFS、Heap 與 Backtracking。",
+      stageIds: [301, 302, 303, 304]
     },
     {
       id: "string",
@@ -2631,7 +2641,8 @@ if __name__ == "__main__":
   typeof window !== 'undefined' ? window.PYTHON_CURRICULUM_PART2 : null,
   typeof window !== 'undefined' ? window.PYTHON_CURRICULUM_PART3 : null,
   typeof window !== 'undefined' ? window.PCC3E_PART1 : null,
-  typeof window !== 'undefined' ? window.PCC3E_PART2 : null
+  typeof window !== 'undefined' ? window.PCC3E_PART2 : null,
+  typeof window !== 'undefined' ? window.LEETCODE_CURRICULUM : null
 ].forEach(part => {
   if (part && Array.isArray(part.stages) && part.lessons) {
     CURRICULUM_DATA.stages.push(...part.stages);

@@ -103,7 +103,7 @@ const CourseViewComponent = {
         <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
           <div>
             <h1 class="h3 fw-bold mb-1">課程路徑總覽</h1>
-            <p class="text-muted mb-0">涵蓋「Python 完整教學 (CH1–CH15)」、「從入門到實踐 (第3版 CH1–CH20)」、「Python 字串處理」與「PySide6 學習」四大類別，全繁體中文循序漸進架構。</p>
+            <p class="text-muted mb-0">涵蓋「Python 完整教學 (CH1–CH15)」、「從入門到實踐 (第3版 CH1–CH20)」、「Python LeetCode 刷題」、「Python 字串處理」與「PySide6 學習」五大類別，全繁體中文循序漸進架構。</p>
           </div>
           <div class="card-custom p-3 d-flex align-items-center gap-3">
             <div>

@@ -73,10 +73,11 @@ def main():
 
         print(f"[測試單元 {lesson_id}: {lesson.get('title')}] ...", end=" ")
 
-        if run_mode == "local-gui":
+        if run_mode in ("local-gui", "local-env"):
             try:
                 compile(code, f"<lesson-{lesson_id}>", "exec")
-                print("PASS (本機 GUI 範例語法驗證通過)")
+                label = "本機 GUI 範例" if run_mode == "local-gui" else "本機環境範例"
+                print(f"PASS ({label}語法驗證通過)")
                 passed_count += 1
             except SyntaxError as e:
                 print("語法錯誤！")

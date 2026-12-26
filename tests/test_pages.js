@@ -31,6 +31,12 @@ const requiredFiles = [
   'css/style.css',
   'css/code-theme.css',
   'js/storage.js',
+  'js/python-curriculum-part1.js',
+  'js/python-curriculum-part2.js',
+  'js/python-curriculum-part3.js',
+  'js/pcc3e-part1.js',
+  'js/pcc3e-part2.js',
+  'js/leetcode-curriculum.js',
   'js/curriculum-data.js',
   'js/toc-data.js',
   'js/quiz-data.js',
@@ -113,10 +119,10 @@ assert(toc.getSectionById('1-1')?.section.title === '1-1 Python 簡介', '目錄
 assert(toc.getSectionById('9-3')?.section.title === '9-3 正規表示式(regular expression)', '目錄 9-3 標題正確');
 assert(toc.getSectionById('15-3')?.section.title === '15-3 製作YouBike剩餘車位數與可用車輛數圖表', '目錄末節 15-3 標題正確');
 
-// 5. 驗證多類別測驗題庫 (8 大類別, 60 題)
+// 5. 驗證多類別測驗題庫 (10 大類別, 72 題)
 require(path.join(rootDir, 'js/quiz-data.js'));
-assert(Array.isArray(window.QUIZ_CATEGORIES) && window.QUIZ_CATEGORIES.length === 8, '測驗題庫包含 8 大主題類別');
-assert(Array.isArray(window.QUIZ_DATA) && window.QUIZ_DATA.length === 60, `測驗題庫包含 60 道題目 (目前: ${window.QUIZ_DATA?.length})`);
+assert(Array.isArray(window.QUIZ_CATEGORIES) && window.QUIZ_CATEGORIES.length === 10, '測驗題庫包含 10 大主題類別');
+assert(Array.isArray(window.QUIZ_DATA) && window.QUIZ_DATA.length === 72, `測驗題庫包含 72 道題目 (目前: ${window.QUIZ_DATA?.length})`);
 
 console.log('='.repeat(60));
 console.log(`測試統計：通過 ${passed} 項，失敗 ${failed} 項。`);

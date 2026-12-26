@@ -8,8 +8,49 @@
  * 3. 範例程式碼皆符合標準 Python 3 語法，輸出結果保證可精確驗證。
  */
 
+if (typeof require !== 'undefined') {
+  const part1 = require('./python-curriculum-part1.js');
+  const part2 = require('./python-curriculum-part2.js');
+  const part3 = require('./python-curriculum-part3.js');
+  const pccPart1 = require('./pcc3e-part1.js');
+  const pccPart2 = require('./pcc3e-part2.js');
+  const lcPart = require('./leetcode-curriculum.js');
+  if (typeof window !== 'undefined') {
+    window.PYTHON_CURRICULUM_PART1 = part1;
+    window.PYTHON_CURRICULUM_PART2 = part2;
+    window.PYTHON_CURRICULUM_PART3 = part3;
+    window.PCC3E_PART1 = pccPart1;
+    window.PCC3E_PART2 = pccPart2;
+    window.LEETCODE_CURRICULUM = lcPart;
+  }
+}
+
 const CURRICULUM_DATA = {
   categories: [
+    {
+      id: "python-complete",
+      title: "Python 完整教學 (CH1–CH15)",
+      enTitle: "Complete Python Tutorial",
+      icon: "📘",
+      description: "完整 15 章系統化教學：涵蓋 Python 簡介、資料型別、容器、選擇與迴圈、函式遞迴、模組類別、檔案 I/O、標準函式庫、網頁爬蟲、SQLite/MySQL 資料庫、第三方模組與 YouBike 資料分析實戰。",
+      stageIds: [101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115]
+    },
+    {
+      id: "pcc3e",
+      title: "從入門到實踐 (第3版 CH1–CH20)",
+      enTitle: "Python Crash Course (3rd Edition)",
+      icon: "🚀",
+      description: "參考 Eric Matthes《Python 程式設計：從入門到實踐（第 3 版）》完整 20 章與附錄 A～E：涵蓋基礎語法、pathlib 與 pytest、Pygame 遊戲、Matplotlib/Plotly 視覺化、API 與 Django 雲端部署。",
+      stageIds: [201, 202, 203, 204, 205]
+    },
+    {
+      id: "leetcode",
+      title: "Python LeetCode 刷題 (22 題)",
+      enTitle: "LeetCode Practice (Easy–Medium)",
+      icon: "🧩",
+      description: "精選 22 題高頻演算法題型：雜湊表、堆疊、雙指針、滑動視窗、二分搜尋、鏈結串列、DP、Binary Tree、BFS/DFS、Heap 與 Backtracking。",
+      stageIds: [301, 302, 303, 304]
+    },
     {
       id: "string",
       title: "Python 字串處理",
@@ -2593,5 +2634,20 @@ if __name__ == "__main__":
     }
   }
 };
+
+// 合併 CH1–CH15 完整 Python 教學與《從入門到實踐（第 3 版）》課程模組
+[
+  typeof window !== 'undefined' ? window.PYTHON_CURRICULUM_PART1 : null,
+  typeof window !== 'undefined' ? window.PYTHON_CURRICULUM_PART2 : null,
+  typeof window !== 'undefined' ? window.PYTHON_CURRICULUM_PART3 : null,
+  typeof window !== 'undefined' ? window.PCC3E_PART1 : null,
+  typeof window !== 'undefined' ? window.PCC3E_PART2 : null,
+  typeof window !== 'undefined' ? window.LEETCODE_CURRICULUM : null
+].forEach(part => {
+  if (part && Array.isArray(part.stages) && part.lessons) {
+    CURRICULUM_DATA.stages.push(...part.stages);
+    Object.assign(CURRICULUM_DATA.lessons, part.lessons);
+  }
+});
 
 window.CURRICULUM_DATA = CURRICULUM_DATA;

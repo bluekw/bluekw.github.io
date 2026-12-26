@@ -2,7 +2,7 @@
  * Python 初學到進階 (Python Beginner to Advanced)
  * 學習儀表板視圖組件 (Dashboard View Component)
  *
- * 呈現客觀學習指標、階段進度條、各類別測驗表現、成就徽章與進度重設/匯出備份功能。
+ * 呈現客觀學習指標、類別與階段進度條、各類別測驗表現、成就徽章與進度重設/匯出備份功能。
  */
 
 const DashboardViewComponent = {
@@ -19,6 +19,27 @@ const DashboardViewComponent = {
     const quizStats = StorageManager.getQuizStats();
     const completedProjects = StorageManager.getCompletedProjects();
     const lastRoute = StorageManager.getLastRoute();
+
+    // 類別完成度分析
+    let categoryProgressHtml = '';
+    (CURRICULUM_DATA.categories || []).forEach(cat => {
+      const catStages = CURRICULUM_DATA.stages.filter(s => cat.stageIds.includes(s.id));
+      const catLessonIds = catStages.flatMap(s => s.lessonIds);
+      const catDone = catLessonIds.filter(id => completedLessons.includes(id)).length;
+      const catPct = catLessonIds.length > 0 ? Math.round((catDone / catLessonIds.length) * 100) : 0;
+
+      categoryProgressHtml += `
+        <div class="mb-3">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <span class="small fw-bold">${cat.icon} ${cat.title}</span>
+            <span class="small text-muted">${catDone} / ${catLessonIds.length} 單元 (${catPct}%)</span>
+          </div>
+          <div class="progress-bar-custom">
+            <div class="progress-bar-fill" style="width: ${catPct}%;"></div>
+          </div>
+        </div>
+      `;
+    });
 
     // 階段別完成度分析
     let stageProgressHtml = '';
@@ -74,6 +95,9 @@ const DashboardViewComponent = {
     const pysideLessonIds = CURRICULUM_DATA.stages
       .filter(s => pysideStageIds.includes(s.id))
       .flatMap(s => s.lessonIds);
+    const completeLessonIds = CURRICULUM_DATA.stages
+      .filter(s => s.categoryId === 'python-complete')
+      .flatMap(s => s.lessonIds);
 
     const badges = [
       { name: "字串啟航", desc: "完成第 1 階段所有基礎課程", unlocked: CURRICULUM_DATA.stages[0].lessonIds.every(id => completedLessons.includes(id)) },
@@ -83,7 +107,8 @@ const DashboardViewComponent = {
       { name: "進階大師", desc: "完成第 5 階段編碼與正則表達式", unlocked: CURRICULUM_DATA.stages[4].lessonIds.every(id => completedLessons.includes(id)) },
       { name: "實戰宗師", desc: "實作完成全部 5 大專題工具", unlocked: completedProjects.length === 5 },
       { name: "PySide6 視窗達人", desc: "完成 PySide6 學習全部 6 個桌面 GUI 單元", unlocked: pysideLessonIds.length > 0 && pysideLessonIds.every(id => completedLessons.includes(id)) },
-      { name: "全能測驗達人", desc: "在 8 大測驗類別中累計答對 30 題以上", unlocked: quizStats.correctCount >= 30 },
+      { name: "Python 全修大師", desc: "完成 CH1–CH15 完整教學全部 70 個單元", unlocked: completeLessonIds.length > 0 && completeLessonIds.every(id => completedLessons.includes(id)) },
+      { name: "全能測驗達人", desc: `在 ${quizCategories.length} 大測驗類別中累計答對 30 題以上`, unlocked: quizStats.correctCount >= 30 },
       { name: "滿分制霸", desc: "至少完成 3 個測驗類別 100% 滿分答對", unlocked: completedQuizCategories >= 3 }
     ];
 
@@ -111,7 +136,7 @@ const DashboardViewComponent = {
         <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
           <div>
             <h1 class="h3 fw-bold mb-1">個人學習儀表板</h1>
-            <p class="text-muted mb-0">追蹤您的 Python 全方位課程進度、8 大類別測驗勝率與專題實作成就。</p>
+            <p class="text-muted mb-0">追蹤您的 Python 全方位課程進度、${quizCategories.length} 大類別測驗勝率與專題實作成就。</p>
           </div>
           <div class="d-flex gap-2">
             <a href="${lastRoute}" class="btn btn-primary-custom">
@@ -158,7 +183,7 @@ const DashboardViewComponent = {
         <!-- 各主題類別測驗進度 -->
         <div class="card-custom p-4 mb-4">
           <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 border-bottom pb-2">
-            <h2 class="h5 fw-bold mb-0">📝 8 大主題類別測驗進度</h2>
+            <h2 class="h5 fw-bold mb-0">📝 ${quizCategories.length} 大主題類別測驗進度</h2>
             <a href="#/quizzes" class="btn btn-sm btn-outline-custom">前往完整題庫 →</a>
           </div>
           <div class="row">
@@ -167,15 +192,21 @@ const DashboardViewComponent = {
         </div>
 
         <div class="row g-4 mb-4">
-          <!-- 階段進度細項 -->
+          <!-- 類別與階段進度細項 -->
           <div class="col-lg-6">
             <div class="card-custom p-4 h-100">
-              <h2 class="h5 fw-bold mb-3 border-bottom pb-2">各階段完成進度</h2>
-              ${stageProgressHtml}
+              <h2 class="h5 fw-bold mb-3 border-bottom pb-2">學習類別完成進度</h2>
+              ${categoryProgressHtml}
+              <details class="mt-3">
+                <summary class="small fw-bold text-primary" style="cursor: pointer;">展開查看所有章節詳細進度 (${CURRICULUM_DATA.stages.length} 章節)</summary>
+                <div class="mt-3">
+                  ${stageProgressHtml}
+                </div>
+              </details>
               ${totalToc > 0 ? `
                 <div class="mt-4 pt-3 border-top">
                   <div class="d-flex justify-content-between align-items-center mb-1">
-                    <span class="small fw-bold">📑 完整課程目錄 (CH1 ~ CH15)</span>
+                    <span class="small fw-bold">📑 完整課程目錄導讀 (CH1 ~ CH15)</span>
                     <span class="small text-muted">${completedToc.length} / ${totalToc} 節 (${tocPercent}%)</span>
                   </div>
                   <div class="progress-bar-custom mb-2">

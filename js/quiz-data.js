@@ -60,6 +60,18 @@ const QUIZ_CATEGORIES = [
     title: "PySide6 桌面介面",
     icon: "🖥️",
     description: "Qt 視窗架構、佈局管理、訊號與槽、輸入元件與標準對話框"
+  },
+  {
+    id: "leetcode_algo",
+    title: "LeetCode 演算法實戰",
+    icon: "🧠",
+    description: "雜湊表、雙指標、滑動視窗、堆疊佇列、二分搜尋、動態規劃與時間複雜度"
+  },
+  {
+    id: "testing_projects",
+    title: "測試與實作專案 (PCC3e)",
+    icon: "🚀",
+    description: "pytest 自動化測試、Pygame 遊戲迴圈、資料視覺化與 Django Web 專案"
   }
 ];
 
@@ -1370,6 +1382,271 @@ btn = QPushButton("送出")`,
     answer: 0,
     explanation: "`QLineEdit` 提供 `textChanged` 訊號，每當文字內容改變時即會發射並帶入最新的文字字串給槽函式。",
     commonMistakeAnalysis: "若只需要在使用者按下 Enter 鍵時才觸發，則改用 `returnPressed` 訊號。"
+  },
+
+  // =============================================================
+  // 類別九：LeetCode 演算法實戰 (leetcode_algo) — 7 題
+  // =============================================================
+  {
+    id: "ql-1",
+    category: "leetcode_algo",
+    topicRef: "#/courses?category=leetcode",
+    chapterLabel: "LeetCode",
+    type: "single",
+    title: "Two Sum 使用雜湊表（dict）的複雜度優勢",
+    difficulty: "基礎",
+    prompt: "解經典題 Two Sum（在陣列中找兩數之和等於 target）時，使用字典記錄「已看過的數值 -> 索引」可將時間複雜度從雙重迴圈的 O(N^2) 降至多少？",
+    code: `seen = {}
+for i, num in enumerate(nums):
+    need = target - num
+    if need in seen:
+        return [seen[need], i]
+    seen[num] = i`,
+    options: [
+      "O(N)，因為字典查詢與寫入平均時間複雜度皆為 O(1)",
+      "O(N log N)，因為字典會自動排序所有鍵",
+      "O(1)，與輸入陣列長度無關",
+      "O(2^N)，因為需要檢查所有子集合"
+    ],
+    answer: 0,
+    explanation: "只需單次線性掃描陣列（N 次），每次在 `seen` 字典中查詢 `need in seen` 平均僅耗 O(1)，總時間複雜度為 O(N)，空間複雜度為 O(N)。",
+    commonMistakeAnalysis: "若改用 `if need in nums:`（在 list 中查詢）仍會退化回 O(N^2)，關鍵在於使用 dict 或 set 的 O(1) 雜湊查詢。"
+  },
+  {
+    id: "ql-2",
+    category: "leetcode_algo",
+    topicRef: "#/courses?category=leetcode",
+    chapterLabel: "LeetCode",
+    type: "reading",
+    title: "有效括號（Valid Parentheses）堆疊解題邏輯",
+    difficulty: "基礎",
+    prompt: "使用堆疊（Stack）檢查括號字串 `'({[]})'` 是否合法時，若讀完所有字元後發現堆疊 `stack` 不為空（例如輸入 `'(()'`），應回傳什麼？",
+    code: `stack = []
+pairs = {')': '(', ']': '[', '}': '{'}
+# 走訪完畢後：return len(stack) == 0`,
+    options: [
+      "False，代表仍有未閉合的左括號",
+      "True，代表括號至少有成對出現一次",
+      "回傳 stack[0] 的字元",
+      "拋出 IndexError"
+    ],
+    answer: 0,
+    explanation: "合法括號必須「每一個左括號都依後進先出（LIFO）順序找到對應右括號」，因此走訪結束時堆疊必須剛好清空（`not stack`）才回傳 True。",
+    commonMistakeAnalysis: "常見漏判邊界：1. 遇到右括號時堆疊已空（如 `')'`）；2. 走訪結束後堆疊未空（如 `'('`）。"
+  },
+  {
+    id: "ql-3",
+    category: "leetcode_algo",
+    topicRef: "#/courses?category=leetcode",
+    chapterLabel: "LeetCode",
+    type: "debugging",
+    title: "二分搜尋（Binary Search）無窮迴圈除錯",
+    difficulty: "中階",
+    prompt: "在已排序陣列中執行二分搜尋時，若中間值 `nums[mid] < target`，左邊界 `left` 應如何更新才不會陷入無窮迴圈？",
+    code: `left, right = 0, len(nums) - 1
+while left <= right:
+    mid = (left + right) // 2
+    if nums[mid] == target:
+        return mid
+    elif nums[mid] < target:
+        left = mid  # <-- 潛在無窮迴圈！`,
+    options: [
+      "改為 left = mid + 1（且另一分支為 right = mid - 1）",
+      "改為 left = mid - 1",
+      "把 while left <= right 改成 while True",
+      "把 mid 改成 (left + right) / 2"
+    ],
+    answer: 0,
+    explanation: "因為已經確認 `nums[mid] != target`，`mid` 位置可安全排除；若只寫 `left = mid`，當 `left` 與 `right` 相鄰（如 3 與 4）時 `mid` 永遠等於 3 導致死迴圈。",
+    commonMistakeAnalysis: "二分搜尋兩大重點：先確認陣列已排序、且在 `[left, right]` 閉區間搜尋時邊界須收縮為 `mid + 1` 與 `mid - 1`。"
+  },
+  {
+    id: "ql-4",
+    category: "leetcode_algo",
+    topicRef: "#/courses?category=leetcode",
+    chapterLabel: "LeetCode",
+    type: "prediction",
+    title: "雙指標反轉串列預測",
+    difficulty: "基礎",
+    prompt: "以下原地（In-place）雙指標演算法執行完畢後，`chars` 的內容為何？",
+    code: `chars = ["h", "e", "l", "l", "o"]
+l, r = 0, len(chars) - 1
+while l < r:
+    chars[l], chars[r] = chars[r], chars[l]
+    l += 1
+    r -= 1
+print("".join(chars))`,
+    options: [
+      "olleh",
+      "hello",
+      "ehllo",
+      "ollhe"
+    ],
+    answer: 0,
+    explanation: "左右指標從兩端向中央逼近，依序交換 (0,4) 與 (1,3)，在原地僅使用 O(1) 額外空間即完成字串反轉，輸出 `olleh`。",
+    commonMistakeAnalysis: "注意迴圈條件是 `l < r`，若誤寫為 `l <= len(chars)` 會把已經交換好的字元再換回來！"
+  },
+  {
+    id: "ql-5",
+    category: "leetcode_algo",
+    topicRef: "#/courses?category=leetcode",
+    chapterLabel: "LeetCode",
+    type: "single",
+    title: "滑動視窗（Sliding Window）適用情境",
+    difficulty: "中階",
+    prompt: "面對「找出字串中不含重複字元的最長連續子字串長度」這類連續區間問題，最適合採用的演算法技巧為何？",
+    code: `# 範例：s = "abcabcbb" -> 最長無重複子字串為 "abc"，長度 3`,
+    options: [
+      "滑動視窗（Sliding Window）搭配 set/dict 追蹤視窗內字元，時間複雜度 O(N)",
+      "氣泡排序（Bubble Sort）先將字元排序",
+      "遞迴列舉所有子序列（O(2^N)）",
+      "直接呼叫 s.count() 計算每個字母"
+    ],
+    answer: 0,
+    explanation: "滑動視窗透過左右指標動態擴張與收縮連續區間，每個字元最多被左右指標各拜訪一次，只需 O(N) 即可解出最長無重複子字串。",
+    commonMistakeAnalysis: "注意「子字串（Substring）」必須連續，「子序列（Subsequence）」則不需連續；滑動視窗專精於連續區間問題。"
+  },
+  {
+    id: "ql-6",
+    category: "leetcode_algo",
+    topicRef: "#/courses?category=leetcode",
+    chapterLabel: "LeetCode",
+    type: "fill",
+    title: "動態規劃：爬樓梯轉移方程式",
+    difficulty: "中階",
+    prompt: "經典題「爬樓梯（Climbing Stairs）」每次可爬 1 階或 2 階，到達第 `n` 階的方法數 `dp[n]` 等於前兩階之和，請完成遞推運算式（不含空白）：",
+    code: `dp = [0] * (n + 1)
+dp[1], dp[2] = 1, 2
+for i in range(3, n + 1):
+    dp[i] = ____`,
+    answer: "dp[i-1]+dp[i-2]",
+    explanation: "要到達第 `i` 階，最後一步只可能從第 `i-1` 階跨 1 步，或從第 `i-2` 階跨 2 步而來，因此狀態轉移式為 `dp[i] = dp[i-1] + dp[i-2]`。",
+    commonMistakeAnalysis: "若改用純遞迴未加記憶化（`@lru_cache`），時間複雜度會爆炸至 O(2^N)；動態規劃只需 O(N)。"
+  },
+  {
+    id: "ql-7",
+    category: "leetcode_algo",
+    topicRef: "#/courses?category=leetcode",
+    chapterLabel: "LeetCode",
+    type: "multiple",
+    title: "Python 常見內建操作時間複雜度辨析",
+    difficulty: "進階",
+    prompt: "在撰寫 LeetCode 高效解法時，關於 Python 容器操作平均時間複雜度的敘述，哪些正確？（多選）",
+    code: `# 評估 list / dict / set / deque 操作成本`,
+    options: [
+      "dict 與 set 的成員查詢 `x in container` 平均為 O(1)",
+      "list 尾端新增 `lst.append(x)` 攤銷複雜度為 O(1)",
+      "list 前端刪除 `lst.pop(0)` 時間複雜度為 O(1)",
+      "collections.deque 的左端取出 `dq.popleft()` 時間複雜度為 O(1)"
+    ],
+    answer: [0, 1, 3],
+    explanation: "選項 0、1、3 皆正確。`list.pop(0)` 必須將後方所有元素向左搬移一格，複雜度是 O(N)；做廣度優先搜尋（BFS）佇列時務必改用 `collections.deque` 與 `popleft()`。",
+    commonMistakeAnalysis: "面試與刷題 BFS 時用 `list.pop(0)` 常導致超時（TLE），改用 `deque.popleft()` 即可降至 O(1)。"
+  },
+
+  // =============================================================
+  // 類別十：測試與實作專案 (testing_projects, PCC3e) — 5 題
+  // =============================================================
+  {
+    id: "qp-1",
+    category: "testing_projects",
+    topicRef: "#/courses?category=pcc3e",
+    chapterLabel: "PCC3e",
+    type: "single",
+    title: "pytest 自動探索測試函式的命名規則",
+    difficulty: "基礎",
+    prompt: "使用 `pytest` 框架撰寫單元測試時，測試檔案與測試函式名稱必須遵循什麼前綴慣例，才能被 `pytest` 自動偵測並執行？",
+    code: `# 檔案：test_formatter.py
+def test_formatted_name():
+    assert format_name("ada", "lovelace") == "Ada Lovelace"`,
+    options: [
+      "檔案與函式名稱皆以 test_ 開頭，並使用 assert 驗證預期結果",
+      "函式名稱必須以 run_ 開頭並印出 PASS",
+      "所有測試函式必須放在 main.py 內",
+      "測試檔案必須命名為 check.py"
+    ],
+    answer: 0,
+    explanation: "`pytest` 會自動掃描 `test_*.py`（或 `*_test.py`）檔案內所有以 `test_` 開頭的函式，並以 Python 原生 `assert` 斷言檢驗輸出是否符合預期。",
+    commonMistakeAnalysis: "若把測試函式命名為 `check_name()` 而非 `test_name()`，pytest 執行時會直接略過該函式。"
+  },
+  {
+    id: "qp-2",
+    category: "testing_projects",
+    topicRef: "#/courses?category=pcc3e",
+    chapterLabel: "PCC3e",
+    type: "single",
+    title: "Pygame 遊戲主迴圈畫面更新機制",
+    difficulty: "基礎",
+    prompt: "在 Pygame 遊戲（例如外星人入侵專案）的每一幀主迴圈最後，呼叫 `pygame.display.flip()` 的作用是什麼？",
+    code: `while True:
+    # 1. 處理鍵盤滑鼠事件
+    # 2. 更新角色與子彈位置並重繪背景
+    pygame.display.flip()`,
+    options: [
+      "將剛剛繪製好的最新畫面緩衝區更新顯示到螢幕上，產生平滑動畫",
+      "將遊戲視窗上下顛倒翻轉 180 度",
+      "立刻關閉 Pygame 視窗並結束遊戲",
+      "暫停遊戲並儲存高分紀錄"
+    ],
+    answer: 0,
+    explanation: "Pygame 採用雙緩衝繪圖機制：先在背景畫布繪製完所有元件，再透過 `pygame.display.flip()` 一次交換呈現到前景螢幕，避免畫面閃爍。",
+    commonMistakeAnalysis: "初學者常被英文單字 `flip` 誤導以為是翻轉圖片，其實是指「翻頁交換前後緩衝區」。"
+  },
+  {
+    id: "qp-3",
+    category: "testing_projects",
+    topicRef: "#/courses?category=pcc3e",
+    chapterLabel: "PCC3e",
+    type: "single",
+    title: "Django 網頁框架的檔案分工（Models / Views / URLs）",
+    difficulty: "中階",
+    prompt: "在 Django 網頁應用程式（如 Learning Log 專案）中，用來定義資料庫資料表結構與欄位的檔案是哪一個？",
+    code: `# Django App 標準目錄：
+# models.py / views.py / urls.py / templates/`,
+    options: [
+      "models.py（定義資料模型類別並透過 migrate 對應資料表）",
+      "urls.py（只負責路由網址對應）",
+      "settings.py（只負責專案設定）",
+      "static.css（負責頁面樣式）"
+    ],
+    answer: 0,
+    explanation: "Django 採用 MVT（Model-View-Template）架構：`models.py` 定義資料模型、`views.py` 處理業務邏輯、`templates/` 負責 HTML 呈現、`urls.py` 管理網址路由。",
+    commonMistakeAnalysis: "修改完 `models.py` 後，記得執行 `makemigrations` 與 `migrate` 才會實際更新資料庫結構。"
+  },
+  {
+    id: "qp-4",
+    category: "testing_projects",
+    topicRef: "#/courses?category=pcc3e",
+    chapterLabel: "PCC3e",
+    type: "multiple",
+    title: "開發與部署 Python 專案的安全與版本控制規範",
+    difficulty: "基礎",
+    prompt: "將 Python 專案整理並上傳至 GitHub 時，下列哪些做法符合良好的工程與資安規範？（多選）",
+    code: `# 專案設定檔與部署檢核`,
+    options: [
+      "將 API Key、資料庫密碼放進環境變數或 .env，並將 .env 列入 .gitignore",
+      "使用 requirements.txt 記錄專案所需的套件與版本，方便他人重現環境",
+      "直接把 .venv/ 與 __pycache__/ 全部 commit 上傳到公開倉庫",
+      "在推送部署前執行自動化測試，確保改動沒有破壞既有功能"
+    ],
+    answer: [0, 1, 3],
+    explanation: "選項 0、1、3 皆為標準專業實務。`.venv/` 與 `__pycache__/` 屬於本機建置產物且體積龐大，應寫入 `.gitignore` 避免納入 Git 追蹤。",
+    commonMistakeAnalysis: "一旦不小心把機密金鑰推上公開 GitHub 倉庫，即使後續刪除仍會留在歷史紀錄中，必須立即撤銷並更換金鑰！"
+  },
+  {
+    id: "qp-5",
+    category: "testing_projects",
+    topicRef: "#/courses?category=pcc3e",
+    chapterLabel: "PCC3e",
+    type: "fill",
+    title: "pytest 斷言關鍵字填空",
+    difficulty: "入門",
+    prompt: "在 Python 單元測試中，用來驗證運算式結果是否為 True（若為 False 則測試失敗）的內建關鍵字為何？",
+    code: `def test_add():
+    ____ add(2, 3) == 5`,
+    answer: "assert",
+    explanation: "`assert 條件` 在條件為 False 時會拋出 `AssertionError`，`pytest` 會據此標記該測試失敗並顯示詳細比對值。",
+    commonMistakeAnalysis: "注意不要在 `assert` 後加多餘的括號配逗號 `assert(a == b, 'msg')`，那樣會把非空元組永遠判為 True！"
   }
 ];
 

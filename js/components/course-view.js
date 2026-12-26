@@ -58,6 +58,7 @@ const CourseViewComponent = {
             </div>
             <div class="d-flex align-items-center gap-2">
               ${lesson.runMode === 'local-gui' ? '<span class="badge bg-success-subtle text-success border border-success-subtle">本機 GUI</span>' : ''}
+              ${lesson.runMode === 'local-env' ? '<span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">本機環境</span>' : ''}
               <span class="badge bg-light text-dark border">${lesson.difficulty}</span>
               <span class="text-muted small">${lesson.estTime}</span>
               <span class="text-primary small fw-semibold">開始 →</span>
@@ -102,7 +103,7 @@ const CourseViewComponent = {
         <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
           <div>
             <h1 class="h3 fw-bold mb-1">課程路徑總覽</h1>
-            <p class="text-muted mb-0">涵蓋「Python 字串處理」與「PySide6 學習」類別，全繁體中文循序漸進架構。</p>
+            <p class="text-muted mb-0">涵蓋「Python 完整教學 (CH1–CH15)」、「從入門到實踐 (第3版 CH1–CH20)」、「Python LeetCode 刷題」、「Python 字串處理」與「PySide6 學習」五大類別，全繁體中文循序漸進架構。</p>
           </div>
           <div class="card-custom p-3 d-flex align-items-center gap-3">
             <div>
@@ -189,7 +190,7 @@ const CourseViewComponent = {
         <div class="unit-header">
           <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
             <div>
-              <span class="badge ${stage ? stage.badgeClass : 'bg-primary'} mb-2">階段 ${lesson.stageId}</span>
+              <span class="badge ${stage ? stage.badgeClass : 'bg-primary'} mb-2">${stage && stage.shortLabel ? stage.shortLabel : '階段 ' + lesson.stageId}</span>
               <h1 class="h3 fw-bold mb-1">${lesson.title}</h1>
               <p class="text-muted mb-0">${lesson.enTitle}</p>
             </div>
@@ -241,6 +242,12 @@ const CourseViewComponent = {
                   🖥️ <strong>本機桌面 GUI 執行提醒</strong>：PySide6 需要呼叫作業系統原生視窗介面，無法於瀏覽器沙盒直接開啟視窗。請在本機環境先執行 <code>pip install PySide6</code>，再將下方程式碼存成 <code>demo.py</code> 並執行 <code>python demo.py</code>。
                 </div>
               ` : ''}
+
+              ${lesson.runMode === 'local-env' ? `
+                <div class="callout-box callout-info mb-3 small">
+                  💻 <strong>本機 Python 環境執行提醒</strong>：本單元涉及本機檔案讀寫、網路連線、資料庫或第三方套件（如 requests / BeautifulSoup / MySQL / Pillow / NumPy / jieba / matplotlib），請複製程式碼至本機 Python 環境執行。
+                </div>
+              ` : ''}
               
               <div class="code-block-wrapper">
                 <div class="code-header">
@@ -249,7 +256,7 @@ const CourseViewComponent = {
                     <button class="copy-btn" onclick="CourseViewComponent.copyCode('code-block-${lessonId}')">
                       📋 複製程式碼
                     </button>
-                    ${lesson.runMode === 'local-gui' ? '' : `
+                    ${(lesson.runMode === 'local-gui' || lesson.runMode === 'local-env') ? '' : `
                     <a href="#/lab?lesson=${lessonId}" class="run-in-lab-btn">
                       ▶ 在實驗室執行
                     </a>`}

@@ -35,7 +35,7 @@ print("倒序反轉:", sample_name[::-1])`,
     CURRICULUM_DATA.stages.forEach(st => {
       const runnableIds = st.lessonIds.filter(id => {
         const l = CURRICULUM_DATA.lessons[id];
-        return l && l.runMode !== 'local-gui';
+        return l && l.runMode !== 'local-gui' && l.runMode !== 'local-env';
       });
       if (runnableIds.length === 0) return;
 

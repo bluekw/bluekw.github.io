@@ -128,7 +128,7 @@ def main():
             print(f"❌ {err}")
         sys.exit(1)
     else:
-        print("🎉 恭喜！所有 8 大類別練習題庫資料結構與答案邊界 100% 驗證通過！")
+        print(f"🎉 恭喜！所有 {len(categories)} 大類別練習題庫資料結構與答案邊界 100% 驗證通過！")
         sys.exit(0)
 
 

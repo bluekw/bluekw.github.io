@@ -245,6 +245,16 @@ const TocViewComponent = {
     return html;
   },
 
+  getQuizCategoryForChapter(chapterNum) {
+    if (chapterNum <= 3) return 'basics_containers';
+    if (chapterNum <= 5) return 'flow_loops';
+    if (chapterNum <= 8) return 'functions_oop';
+    if (chapterNum === 9) return 'strings';
+    if (chapterNum <= 11) return 'files_stdlib';
+    if (chapterNum <= 13) return 'web_db';
+    return 'data_analysis';
+  },
+
   /**
    * 渲染個別目錄小節詳細頁面 (#/toc/1-1 ~ #/toc/15-3)
    */
@@ -428,6 +438,9 @@ const TocViewComponent = {
               <div class="mt-3 pt-3 border-top d-grid gap-2">
                 <a href="#/lab?toc=${section.id}" class="btn btn-primary-custom btn-sm">
                   🧪 帶入程式碼實驗室
+                </a>
+                <a href="#/quizzes?category=${this.getQuizCategoryForChapter(chapter.number)}" class="btn btn-outline-primary btn-sm">
+                  📝 挑戰本章測驗題
                 </a>
                 <a href="#/toc" class="btn btn-outline-custom btn-sm">
                   📑 查看全部 15 章目錄

@@ -83,13 +83,16 @@ const App = {
       return;
     }
 
-    // 4. 互動練習題庫：#/quizzes 或 #/quiz/q1-1
-    if (hash === '#/quizzes' || hash.startsWith('#/quiz')) {
+    // 4. 互動練習題庫：#/quizzes、#/quizzes?category=... 或 #/quiz/q1-1
+    if (hash === '#/quizzes' || hash.startsWith('#/quizzes?') || hash.startsWith('#/quiz')) {
       let targetQuizId = null;
+      let targetCategory = null;
       if (hash.startsWith('#/quiz/')) {
         targetQuizId = hash.replace('#/quiz/', '').trim();
+      } else if (hash.includes('?category=')) {
+        targetCategory = hash.split('?category=')[1].split('&')[0].trim() || 'all';
       }
-      container.innerHTML = QuizViewComponent.render(targetQuizId);
+      container.innerHTML = QuizViewComponent.render(targetQuizId, targetCategory);
       window.scrollTo(0, 0);
       return;
     }

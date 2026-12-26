@@ -2,7 +2,7 @@
  * Python 初學到進階 (Python Beginner to Advanced)
  * 學習儀表板視圖組件 (Dashboard View Component)
  *
- * 呈現客觀學習指標、階段進度條、答題正確率、成就徽章與進度重設/匯出備份功能。
+ * 呈現客觀學習指標、階段進度條、各類別測驗表現、成就徽章與進度重設/匯出備份功能。
  */
 
 const DashboardViewComponent = {
@@ -15,6 +15,7 @@ const DashboardViewComponent = {
     const totalToc = window.TOC_DATA ? TOC_DATA.getAllSections().length : 0;
     const tocPercent = totalToc > 0 ? Math.round((completedToc.length / totalToc) * 100) : 0;
 
+    const quizResults = StorageManager.getQuizResults();
     const quizStats = StorageManager.getQuizStats();
     const completedProjects = StorageManager.getCompletedProjects();
     const lastRoute = StorageManager.getLastRoute();
@@ -39,6 +40,35 @@ const DashboardViewComponent = {
       `;
     });
 
+    // 各測驗主題類別表現
+    const quizCategories = window.QUIZ_CATEGORIES || [];
+    let quizCategoryHtml = '';
+    let completedQuizCategories = 0;
+    quizCategories.forEach(cat => {
+      const list = QUIZ_DATA.filter(q => q.category === cat.id);
+      const correct = list.filter(q => quizResults[q.id]?.isCorrect).length;
+      const pct = list.length > 0 ? Math.round((correct / list.length) * 100) : 0;
+      if (list.length > 0 && correct === list.length) completedQuizCategories++;
+
+      quizCategoryHtml += `
+        <div class="col-md-6 mb-3">
+          <div class="p-3 rounded border bg-light h-100">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span class="small fw-bold">${cat.icon} ${cat.title}</span>
+              <span class="small text-muted">${correct} / ${list.length} 題 (${pct}%)</span>
+            </div>
+            <div class="progress-bar-custom mb-2">
+              <div class="progress-bar-fill" style="width: ${pct}%;"></div>
+            </div>
+            <div class="d-flex justify-content-between align-items-center">
+              <span class="text-muted" style="font-size: 0.78rem;">${cat.description}</span>
+              <a href="#/quizzes?category=${cat.id}" class="small fw-semibold text-nowrap ms-2">練習 →</a>
+            </div>
+          </div>
+        </div>
+      `;
+    });
+
     // 動態成就徽章
     const pysideStageIds = [7, 8];
     const pysideLessonIds = CURRICULUM_DATA.stages
@@ -52,7 +82,9 @@ const DashboardViewComponent = {
       { name: "格式化達人", desc: "完成第 4 階段 f-string 與資料處理", unlocked: CURRICULUM_DATA.stages[3].lessonIds.every(id => completedLessons.includes(id)) },
       { name: "進階大師", desc: "完成第 5 階段編碼與正則表達式", unlocked: CURRICULUM_DATA.stages[4].lessonIds.every(id => completedLessons.includes(id)) },
       { name: "實戰宗師", desc: "實作完成全部 5 大專題工具", unlocked: completedProjects.length === 5 },
-      { name: "PySide6 視窗達人", desc: "完成 PySide6 學習全部 6 個桌面 GUI 單元", unlocked: pysideLessonIds.length > 0 && pysideLessonIds.every(id => completedLessons.includes(id)) }
+      { name: "PySide6 視窗達人", desc: "完成 PySide6 學習全部 6 個桌面 GUI 單元", unlocked: pysideLessonIds.length > 0 && pysideLessonIds.every(id => completedLessons.includes(id)) },
+      { name: "全能測驗達人", desc: "在 8 大測驗類別中累計答對 30 題以上", unlocked: quizStats.correctCount >= 30 },
+      { name: "滿分制霸", desc: "至少完成 3 個測驗類別 100% 滿分答對", unlocked: completedQuizCategories >= 3 }
     ];
 
     let badgesHtml = '';
@@ -79,7 +111,7 @@ const DashboardViewComponent = {
         <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
           <div>
             <h1 class="h3 fw-bold mb-1">個人學習儀表板</h1>
-            <p class="text-muted mb-0">追蹤您的 Python 字串學習軌跡、測驗勝率與專題實作成就。</p>
+            <p class="text-muted mb-0">追蹤您的 Python 全方位課程進度、8 大類別測驗勝率與專題實作成就。</p>
           </div>
           <div class="d-flex gap-2">
             <a href="${lastRoute}" class="btn btn-primary-custom">
@@ -111,7 +143,7 @@ const DashboardViewComponent = {
             <div class="card-custom p-3 h-100">
               <div class="text-muted small fw-bold mb-1">答題正確率</div>
               <div class="h2 fw-bold text-info mb-1">${quizStats.accuracy}%</div>
-              <div class="small text-muted">包含單選、多選、預測與除錯題</div>
+              <div class="small text-muted">涵蓋 ${quizCategories.length} 大主題與 7 種題型</div>
             </div>
           </div>
           <div class="col-sm-6 col-lg-3">
@@ -120,6 +152,17 @@ const DashboardViewComponent = {
               <div class="h2 fw-bold text-warning mb-1">${completedProjects.length} / 5</div>
               <div class="small text-muted">已完成文字清理、統計、替換等專題</div>
             </div>
+          </div>
+        </div>
+
+        <!-- 各主題類別測驗進度 -->
+        <div class="card-custom p-4 mb-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 border-bottom pb-2">
+            <h2 class="h5 fw-bold mb-0">📝 8 大主題類別測驗進度</h2>
+            <a href="#/quizzes" class="btn btn-sm btn-outline-custom">前往完整題庫 →</a>
+          </div>
+          <div class="row">
+            ${quizCategoryHtml}
           </div>
         </div>
 

@@ -40,7 +40,10 @@ const NavbarComponent = {
               </a>
             </li>
             <li class="nav-item">
-              <a class="nav-link" href="#/quizzes" id="nav-quizzes">互動練習</a>
+              <a class="nav-link" href="#/quizzes" id="nav-quizzes">
+                互動練習
+                <span class="nav-progress-badge">${window.QUIZ_DATA ? QUIZ_DATA.length : 60}題</span>
+              </a>
             </li>
             <li class="nav-item">
               <a class="nav-link" href="#/lab" id="nav-lab">程式碼實驗室</a>

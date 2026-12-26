@@ -113,6 +113,11 @@ assert(toc.getSectionById('1-1')?.section.title === '1-1 Python 簡介', '目錄
 assert(toc.getSectionById('9-3')?.section.title === '9-3 正規表示式(regular expression)', '目錄 9-3 標題正確');
 assert(toc.getSectionById('15-3')?.section.title === '15-3 製作YouBike剩餘車位數與可用車輛數圖表', '目錄末節 15-3 標題正確');
 
+// 5. 驗證多類別測驗題庫 (8 大類別, 60 題)
+require(path.join(rootDir, 'js/quiz-data.js'));
+assert(Array.isArray(window.QUIZ_CATEGORIES) && window.QUIZ_CATEGORIES.length === 8, '測驗題庫包含 8 大主題類別');
+assert(Array.isArray(window.QUIZ_DATA) && window.QUIZ_DATA.length === 60, `測驗題庫包含 60 道題目 (目前: ${window.QUIZ_DATA?.length})`);
+
 console.log('='.repeat(60));
 console.log(`測試統計：通過 ${passed} 項，失敗 ${failed} 項。`);
 console.log('='.repeat(60));

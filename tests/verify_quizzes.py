@@ -3,7 +3,7 @@ Python 初學到進階 (Python Beginner to Advanced)
 互動練習題庫驗證測試 (Quiz Verification Test)
 
 用途：
-驗證 js/quiz-data.js 內所有題目資料結構、選項邊界、答案有效性與解析完整度。
+驗證 js/quiz-data.js 內所有類別定義、題目資料結構、ID 唯一性、難度標準、選項邊界、答案有效性與解析完整度。
 """
 
 import sys
@@ -15,34 +15,48 @@ if hasattr(sys.stdout, 'reconfigure'):
     sys.stdout.reconfigure(encoding='utf-8')
     sys.stderr.reconfigure(encoding='utf-8')
 
-def get_quizzes_via_node():
-    js_cmd = "window={}; require('./js/quiz-data.js'); console.log(JSON.stringify(window.QUIZ_DATA));"
+
+def get_quiz_bundle_via_node():
+    js_cmd = (
+        "window={}; require('./js/quiz-data.js'); "
+        "console.log(JSON.stringify({categories: window.QUIZ_CATEGORIES, quizzes: window.QUIZ_DATA}));"
+    )
     base_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
     res = subprocess.run(["node", "-e", js_cmd], cwd=base_dir, capture_output=True, text=True, encoding="utf-8")
     if res.returncode != 0:
         raise RuntimeError(f"Node.js 執行失敗: {res.stderr}")
     return json.loads(res.stdout)
 
+
 def main():
     print("=" * 60)
-    print("開始執行互動練習題庫驗證測試")
+    print("開始執行多類別互動練習題庫驗證測試")
     print("=" * 60)
 
     try:
-        quizzes = get_quizzes_via_node()
+        bundle = get_quiz_bundle_via_node()
+        categories = bundle["categories"]
+        quizzes = bundle["quizzes"]
     except Exception as e:
         print(f"錯誤：無法載入題庫資料：{e}")
         sys.exit(1)
 
-    print(f"成功載入 {len(quizzes)} 道題目。\n")
+    print(f"成功載入 {len(categories)} 大類別、{len(quizzes)} 道題目。\n")
 
     valid_types = {"single", "multiple", "fill", "reading", "prediction", "debugging", "coding"}
+    valid_difficulties = {"入門", "基礎", "中階", "進階"}
+    valid_categories = {c["id"] for c in categories}
+
+    seen_ids = set()
+    category_counts = {cid: 0 for cid in valid_categories}
     passed = 0
     errors = []
 
     for q in quizzes:
         qid = q.get("id")
         qtype = q.get("type")
+        qcat = q.get("category")
+        qdiff = q.get("difficulty")
         prompt = q.get("prompt")
         answer = q.get("answer")
         options = q.get("options")
@@ -50,6 +64,20 @@ def main():
 
         if not qid or not prompt:
             errors.append(f"題目 [{qid}] 缺少 id 或 prompt！")
+            continue
+
+        if qid in seen_ids:
+            errors.append(f"題目 ID 重複：[{qid}]！")
+            continue
+        seen_ids.add(qid)
+
+        if qcat not in valid_categories:
+            errors.append(f"題目 [{qid}] 類別 '{qcat}' 不在 QUIZ_CATEGORIES 清單中！")
+            continue
+        category_counts[qcat] += 1
+
+        if qdiff not in valid_difficulties:
+            errors.append(f"題目 [{qid}] 難度 '{qdiff}' 不符合標準難度集合 {valid_difficulties}！")
             continue
 
         if qtype not in valid_types:
@@ -67,10 +95,14 @@ def main():
             if not isinstance(answer, list) or len(answer) == 0:
                 errors.append(f"多選題 [{qid}] 答案必須為包含正解索引之非空陣列！")
                 continue
+            invalid_idx = False
             for idx in answer:
                 if not (0 <= idx < len(options)):
                     errors.append(f"多選題 [{qid}] 答案索引 {idx} 超出選項範圍 [0, {len(options)-1}]！")
-        else: # single, reading, prediction, debugging, coding
+                    invalid_idx = True
+            if invalid_idx:
+                continue
+        else:
             if not isinstance(options, list) or len(options) < 2:
                 errors.append(f"選擇題 [{qid}] 選項數量少於 2 個！")
                 continue
@@ -84,14 +116,21 @@ def main():
 
         passed += 1
 
-    print(f"驗證結果：通過 {passed} 題，發現 {len(errors)} 個問題。")
+    for c in categories:
+        cnt = category_counts[c["id"]]
+        print(f"  - {c['icon']} {c['title']} ({c['id']}): {cnt} 題")
+        if cnt < 5:
+            errors.append(f"類別 '{c['id']}' 題數不足 5 題（目前 {cnt} 題）！")
+
+    print(f"\n驗證結果：通過 {passed} 題，發現 {len(errors)} 個問題。")
     if errors:
         for err in errors:
             print(f"❌ {err}")
         sys.exit(1)
     else:
-        print("🎉 恭喜！所有練習題庫資料結構與答案邊界 100% 驗證通過！")
+        print("🎉 恭喜！所有 8 大類別練習題庫資料結構與答案邊界 100% 驗證通過！")
         sys.exit(0)
+
 
 if __name__ == "__main__":
     main()
